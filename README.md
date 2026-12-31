@@ -1,6 +1,10 @@
 # Silica · ห้องทดลองวิวัฒนาการชิปและภาษา
 
-เปิด [Silica.html](Silica.html) ด้วยเบราว์เซอร์ได้ทันที ไฟล์เดียวทำงานออฟไลน์ ข้อมูลไม่ออกจากเครื่อง แอปคำนวณการทดลองเริ่มต้นใหม่ทุกครั้งที่เปิด
+**[ลองใช้บนเว็บ · Live demo](https://a10u.github.io/AI-Design-Chip/)**
+
+Silica co-evolves a small language, its compiler, a simulated chip and small neural networks, entirely in your browser. Cycle and energy figures come from a simulated cost model, not real hardware.
+
+หรือดาวน์โหลดแล้วเปิด [Silica.html](Silica.html) ด้วยเบราว์เซอร์ได้ทันที ไฟล์เดียวทำงานออฟไลน์ ข้อมูลไม่ออกจากเครื่อง แอปคำนวณการทดลองเริ่มต้นใหม่ทุกครั้งที่เปิด
 
 ## โครงข่าย AI
 
@@ -89,3 +93,7 @@ node check-rtl.mjs
 ```
 
 สคริปต์เตรียมวงจร ตรวจโครงสร้าง แล้วประเมินทั้งหก opcode ของแบบ Seed 42 ด้วย 72 เวกเตอร์ รวม 576 ผลลัพธ์เทียบกับสูตรอิสระ
+
+## สัญญาอนุญาต
+
+โค้ดเผยแพร่ภายใต้ [MIT License](LICENSE) ข้อมูลภาพตัวเลขใน `meta/digits.js` และที่รวมอยู่ใน `Silica.html` เป็นของ E. Alpaydin และ C. Kaynak ใช้ภายใต้ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
