@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const T = require('./table'),
   N = require('./network'),
   M = require('./search'),
@@ -288,6 +289,15 @@ for (const [name, model] of Object.entries(ready)) {
   const html = fs.readFileSync('apps/' + name + '.html', 'utf8');
   assert.deepEqual(model, inside(html).model, 'The menu has another model, run node bundle.js');
   assert.equal(html, App.page(model), name + ' is out of date, run node bundle.js');
+}
+// After an update, a refreshed page must not run with older code its browser has kept.
+const files = [
+  ...fs.readFileSync('index.html', 'utf8').matchAll(/(?:src|href)="([\w/-]+\.(?:js|css))(.*?)"/g),
+];
+assert.ok(files.length > 20);
+for (const [, name, version] of files) {
+  const hash = createHash('sha256').update(fs.readFileSync(name)).digest('hex');
+  assert.equal(version, '?v=' + hash.slice(0, 8), name + ' has changed, run node bundle.js');
 }
 const reader = inside(fs.readFileSync('apps/draw.html', 'utf8'));
 let right = 0;
