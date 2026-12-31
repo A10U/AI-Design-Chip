@@ -269,7 +269,6 @@
     if (latest() === experiment.config.generations) experiment.extend(Math.min(20, 500 - latest()));
     start();
   };
-  $('jointMode').onclick = () => (location.hash = 'joint');
   $('coMetric').onchange = trend;
   $('coGraph').onclick = (e) =>
     go(

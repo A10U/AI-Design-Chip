@@ -278,9 +278,16 @@ assert.deepEqual(App.pixels([seven.map(([x, y]) => [x / 4 + 32, y / 4 + 8])]), i
 assert.ok(App.pixels([[[50, 50]]]).some(Boolean));
 
 // The published apps match the current code, and the drawing app still reads well.
-for (const name of fs.readdirSync('apps').filter((f) => f.endsWith('.html'))) {
-  const html = fs.readFileSync('apps/' + name, 'utf8');
-  assert.equal(html, App.page(inside(html).model), name + ' is out of date, run node bundle.js');
+const ready = run(fs.readFileSync('apps/models.js', 'utf8'), 'SilicaReady');
+const pages = fs.readdirSync('apps').filter((f) => f.endsWith('.html'));
+assert.deepEqual(
+  pages.sort(),
+  Object.keys(ready).map((name) => name + '.html'),
+);
+for (const [name, model] of Object.entries(ready)) {
+  const html = fs.readFileSync('apps/' + name + '.html', 'utf8');
+  assert.deepEqual(model, inside(html).model, 'The menu has another model, run node bundle.js');
+  assert.equal(html, App.page(model), name + ' is out of date, run node bundle.js');
 }
 const reader = inside(fs.readFileSync('apps/draw.html', 'utf8'));
 let right = 0;

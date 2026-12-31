@@ -785,7 +785,7 @@ textarea {
   display: flex;
   align-items: center;
   margin-left: 26px;
-  gap: 24px;
+  gap: 18px;
   height: 100%;
 }
 .modeTabs button {
@@ -1629,8 +1629,17 @@ textarea {
   color: var(--purple);
   font-weight: 600;
 }
-/* Tab and button labels differ in length between languages, so the tabs take their own row early. */
-@media (max-width: 950px) {
+/* Tab and button labels differ in length between languages, so the note about this
+   device gives way first and then the tabs take their own row. */
+nav:has(#save:not([hidden])) .local {
+  display: none;
+}
+@media (max-width: 1300px) {
+  .local {
+    display: none;
+  }
+}
+@media (max-width: 1200px) {
   nav.wrap {
     flex-wrap: wrap;
     gap: 0;
@@ -1654,6 +1663,18 @@ textarea {
   .tools {
     flex-wrap: wrap;
   }
+  .modeTabs {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    height: auto;
+  }
+  .modeTabs button {
+    height: 40px;
+  }
+}
+#drawLab,
+#penguinsLab {
+  max-width: 820px;
 }
 #tryModel {
   margin-top: 16px;
@@ -1743,7 +1764,8 @@ textarea {
         </div>
         <div class="modeTabs">
           <button id="metaMode">โครงข่าย AI</button><button id="jointMode">วิวัฒนาการร่วม</button
-          ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button>
+          ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button
+          ><button id="drawMode">วาดตัวเลข</button><button id="penguinsMode">ทายเพนกวิน</button>
         </div>
         <div class="push row">
           <select id="language" aria-label="Language"></select>
@@ -1759,6 +1781,20 @@ textarea {
         </div>
       </nav>
     </header>
+    <main id="drawLab" class="wrap" hidden>
+      <section class="heading">
+        <h1>วาดตัวเลขให้ AI อ่าน</h1>
+        <div class="subtitle" id="drawTested"></div>
+      </section>
+      <section class="panel metaStrategy"><div id="drawApp"></div></section>
+    </main>
+    <main id="penguinsLab" class="wrap" hidden>
+      <section class="heading">
+        <h1>ทายพันธุ์เพนกวิน</h1>
+        <div class="subtitle" id="penguinsTested"></div>
+      </section>
+      <section class="panel metaStrategy"><div id="penguinsApp"></div></section>
+    </main>
     <main id="metaLab" class="wrap" hidden>
       <section class="heading row">
         <div>
@@ -2572,6 +2608,9 @@ textarea {
     'โครงข่าย AI': ['Neural network', '神经网络', 'ニューラルネット', '신경망'],
     วิวัฒนาการร่วม: ['Co-evolution', '协同进化', '共進化', '공진화'],
     ออกแบบชิป: ['Chip design', '芯片设计', 'チップ設計', '칩 설계'],
+    วาดตัวเลข: ['Draw a digit', '手写数字', '数字を描く', '숫자 그리기'],
+    ทายเพนกวิน: ['Penguins', '预测企鹅', 'ペンギン予測', '펭귄 예측'],
+    ทายพันธุ์เพนกวิน: ['Predict the penguin species', '预测企鹅种类', 'ペンギンの種類を予測', '펭귄 종류 예측'],
     เปิดผล: ['Open result', '打开结果', '結果を開く', '결과 열기'],
     'บันทึก JSON': ['Save JSON', '保存 JSON', 'JSON を保存', 'JSON 저장'],
     รันบนเครื่องนี้: ['Runs on this device', '在本机运行', 'この端末で実行', '이 기기에서 실행'],
@@ -5456,29 +5495,33 @@ if(typeof module!=='undefined')module.exports=createNumLang();
         'NumLang-' + $('example').value + '-' + $('target').value,
       );
   };
+  // Every page of the main menu: its address, its tab and its content.
+  const pages = {
+    network: ['metaMode', 'metaLab'],
+    joint: ['jointMode', 'jointLab'],
+    language: ['langMode', 'compilerLab'],
+    chip: ['chipMode', 'chipLab'],
+    draw: ['drawMode', 'drawLab'],
+    penguins: ['penguinsMode', 'penguinsLab'],
+  };
   function display() {
-    const isChip = location.hash === '#chip';
-    const isLang = location.hash === '#language';
-    const isJoint = location.hash === '#joint',
-      isMeta = !isJoint && !isChip && !isLang;
-    $('metaMode').classList.toggle('active', isMeta);
-    $('metaLab').hidden = $('metaSave').hidden = $('metaLoad').hidden = !isMeta;
-    $('jointLab').hidden = !isJoint;
-    $('jointMode').classList.toggle('active', isJoint);
-    $('coSave').hidden = $('coLoad').hidden = !isJoint;
-    $('chipLab').hidden = !isChip;
-    $('compilerLab').hidden = !isLang;
-    $('chipMode').classList.toggle('active', isChip);
-    $('langMode').classList.toggle('active', isLang);
-    $('save').hidden = $('help').hidden = !isChip;
-    if (isChip) graph();
+    const name = location.hash.slice(1),
+      open = Object.hasOwn(pages, name) ? name : 'network';
+    for (const [page, [tab, content]] of Object.entries(pages)) {
+      $(tab).classList.toggle('active', page === open);
+      $(content).hidden = page !== open;
+    }
+    $('metaSave').hidden = $('metaLoad').hidden = open !== 'network';
+    $('coSave').hidden = $('coLoad').hidden = open !== 'joint';
+    $('save').hidden = $('help').hidden = open !== 'chip';
+    if (open === 'chip') graph();
     else {
       if (timer !== null) pause();
-      if (isLang) execute();
+      if (open === 'language') execute();
     }
   }
-  $('langMode').onclick = () => (location.hash = 'language');
-  $('chipMode').onclick = $('inspectChip').onclick = () => (location.hash = 'chip');
+  for (const [page, [tab]] of Object.entries(pages)) $(tab).onclick = () => (location.hash = page);
+  $('inspectChip').onclick = $('chipMode').onclick;
   window.addEventListener('hashchange', display);
   loadTask();
   display();
@@ -6455,7 +6498,6 @@ if (typeof module !== 'undefined') module.exports = createEvolvedCompiler;
     if (latest() === experiment.config.generations) experiment.extend(Math.min(20, 500 - latest()));
     start();
   };
-  $('jointMode').onclick = () => (location.hash = 'joint');
   $('coMetric').onchange = trend;
   $('coGraph').onclick = (e) =>
     go(
@@ -8629,6 +8671,14 @@ const TableImport = (function () {
 
 </script>
     <script>
+// Copied from the pages in this folder by bundle.js.
+globalThis.SilicaReady = {
+draw: {"net":{"inputScale":16,"scale":4096,"weights":[[{"w":[3,-9,-18,-26,-21,-4,-13,-1,5,0,-48,-26,8,-2,19,1,3,-29,0,29,14,2,-11,1,2,-18,-2,30,-2,-16,-34,-4,1,-9,8,0,8,1,-27,1,-2,7,19,7,10,9,-42,-1,-3,8,2,0,7,29,0,-2,4,-24,-20,-6,5,32,28,-2],"bias":0},{"w":[-4,4,-2,4,-5,-38,3,2,4,15,-11,-5,8,-15,-2,2,2,11,-16,-5,23,-3,-4,4,0,23,11,16,15,15,3,4,0,12,25,12,5,25,12,0,3,-4,13,3,26,-7,3,-3,2,-7,-12,-5,5,-19,-9,-3,0,-13,-23,-33,-12,-19,-40,-3],"bias":12},{"w":[-2,61,30,1,-11,0,51,0,-3,43,12,-4,4,5,-5,4,-2,36,13,-8,-25,-37,-40,4,-3,7,21,8,7,3,13,2,0,20,19,2,-8,-17,3,2,-1,-26,-24,-4,19,-16,-45,-3,0,-10,-2,-25,-10,-30,-64,-3,3,6,11,11,-7,-33,-38,-2],"bias":12},{"w":[0,-12,-30,-36,3,35,9,3,5,-19,-24,-2,-8,-16,-15,4,0,-43,-16,-4,-58,-31,-18,-2,-2,-32,-11,-7,-33,-20,-11,4,3,4,5,3,16,1,-12,-3,-2,24,20,27,15,20,15,-3,-4,14,14,8,-3,15,7,2,4,-13,3,18,16,4,-22,3],"bias":-3},{"w":[5,19,0,3,22,10,-34,1,-1,2,25,0,-16,23,43,-2,2,-1,-15,-29,32,26,30,-5,-1,-26,-11,18,8,-9,-24,1,-1,-16,-15,26,11,-16,-25,2,-1,5,-6,-24,-1,19,34,4,5,11,-6,-1,-6,13,3,-2,-1,-37,-8,15,8,-29,-64,1],"bias":-368},{"w":[4,-25,-31,-2,17,-25,-36,0,-1,30,-7,-13,22,18,-1,1,0,11,-12,4,51,39,22,-1,2,-17,6,8,-2,5,21,5,-2,-51,-8,-1,-18,-15,1,0,4,-29,-47,-34,-12,-17,-11,4,-3,4,-11,-27,2,-8,14,5,-3,17,26,-2,-9,11,26,1],"bias":266},{"w":[0,19,-11,5,5,15,36,-4,-1,8,-18,29,21,10,21,0,-4,19,3,64,3,30,33,-3,1,-29,-3,5,-16,13,33,3,2,-27,-34,-36,-35,-19,-18,4,-2,-7,-16,-13,-8,-35,-38,0,4,-35,-7,8,-16,-20,16,1,-3,24,8,-1,-6,26,61,0],"bias":64},{"w":[-5,-16,-7,13,-31,-29,-2,4,1,-29,-6,9,-8,3,12,-2,-3,3,34,-14,-13,-2,-23,-3,4,55,26,-15,10,1,-19,4,2,15,3,5,17,-3,-11,-2,2,-16,-16,17,13,-32,-12,0,2,-11,-3,6,-9,-39,-14,-3,3,15,-6,1,-17,-30,-10,2],"bias":73},{"w":[-3,1,4,1,-1,4,5,1,-3,-1,-4,-4,-6,0,0,-3,-2,1,-3,1,-2,-4,-3,-5,-3,5,-3,1,2,-1,-3,-3,1,-2,0,1,2,-4,-2,2,4,0,-2,5,-6,-6,1,2,-5,-3,4,-2,2,3,-2,2,-2,-7,-4,2,-5,1,-7,-5],"bias":-20},{"w":[0,-34,-21,14,27,19,-6,0,-2,-13,9,9,-22,12,2,-4,1,19,-3,-5,-4,-14,-5,3,4,-10,2,21,15,-7,-16,-2,1,-24,-31,-6,-12,8,0,-2,2,-23,-54,-48,-14,25,29,1,-3,12,4,-10,-7,1,14,-2,-5,-1,34,9,2,-11,-31,-2],"bias":-118},{"w":[-5,27,-15,-18,-1,10,21,-2,1,-27,-39,4,-20,-25,10,-4,-4,-25,-4,3,-63,-36,-24,-3,0,-21,9,15,-19,13,-4,-2,-3,8,1,29,15,30,42,3,3,-2,9,23,25,8,-10,2,0,4,0,17,10,-10,-29,-4,5,13,-11,18,8,-3,-29,0],"bias":158},{"w":[2,4,-5,-4,-3,3,2,1,2,-7,-6,0,0,-1,4,2,3,0,1,-5,-1,-1,-3,1,1,0,-2,-1,-6,2,3,-2,-1,-1,-5,-6,-2,-2,-2,-1,-1,2,-2,2,2,4,2,0,-5,-2,1,-7,-1,-1,-5,-2,4,-3,-3,-6,-2,1,0,0],"bias":-19},{"w":[4,-25,-13,-15,-19,-30,-41,-4,4,11,2,-7,-21,3,21,3,3,50,20,14,6,10,49,-2,-3,24,28,41,12,-14,49,3,-2,30,8,7,-4,14,17,-2,-2,4,47,12,9,12,2,-4,4,-8,14,-1,-9,13,-28,-5,-1,-23,-25,18,18,-33,-62,5],"bias":-696},{"w":[3,-12,-3,2,-1,-6,-8,-4,4,5,3,-10,0,-9,-11,3,-4,-2,-5,-4,-2,-11,-3,1,0,1,-8,-6,-1,-7,-3,0,4,-11,-8,2,-7,-8,2,-4,-1,8,13,2,-9,-11,6,2,2,10,5,-4,-5,-6,-3,1,5,-5,2,3,2,-4,2,-1],"bias":-73},{"w":[-3,10,44,10,1,14,40,5,2,-1,17,8,-7,-8,-26,3,2,0,3,2,-50,-54,-36,-2,-3,-18,-5,-2,-5,-9,9,-4,-3,0,-5,-21,-44,9,33,1,-3,-14,-19,-11,-3,18,-6,-4,-3,-7,7,1,18,-8,-35,4,-3,38,27,25,10,-38,-28,0],"bias":182},{"w":[1,-2,-3,-4,2,-3,0,4,2,-3,2,-4,3,-6,2,3,4,2,0,0,-1,-1,6,-2,-3,5,1,-1,0,4,3,-2,3,6,-3,-3,3,0,-2,1,-2,1,-2,0,-2,4,2,3,3,2,-2,-7,1,-5,0,-1,0,2,2,2,-7,-2,-2,-1],"bias":-35},{"w":[-4,-37,-11,18,19,-31,-43,-1,-5,1,14,-9,8,-23,-6,1,-4,16,-1,-43,9,-10,-14,-3,0,-30,-35,-40,24,6,-29,1,-3,2,-24,-4,12,-28,18,-1,4,5,-16,5,-22,-43,0,-2,-2,26,7,31,26,10,23,-4,-3,-4,4,-11,12,33,63,-1],"bias":343},{"w":[-5,49,20,9,-11,18,3,3,5,23,10,-8,-20,-12,-16,-2,2,-1,-2,-15,-8,-27,-26,3,-4,-9,-25,30,26,-34,-51,5,-2,6,17,22,12,-24,-14,-3,2,7,19,26,-7,0,-17,-2,0,23,23,10,1,26,-7,5,-5,-18,9,20,7,3,0,5],"bias":-176},{"w":[-4,4,-5,-3,-2,-5,-1,3,-5,-5,4,-5,-1,-4,2,3,2,0,-1,-1,0,1,-1,-3,5,3,1,2,-2,-1,1,-4,-1,-2,0,-1,1,2,-1,1,1,-3,-3,4,-1,-4,0,-2,5,-5,1,0,3,-3,1,3,3,-1,-6,-1,0,3,-2,3],"bias":-16},{"w":[4,-3,14,16,-2,-19,-45,-5,0,3,47,5,24,-1,-33,-1,3,30,9,5,17,5,10,-1,2,-5,-31,-20,-3,16,36,-1,-5,9,-12,-12,-17,-16,16,2,3,-1,35,21,-18,-26,17,2,-4,3,15,11,-7,-2,-6,4,-3,-3,5,-4,-5,7,16,-3],"bias":-217},{"w":[-5,50,22,-4,-14,-9,45,-4,-4,2,-10,15,13,2,-2,-3,4,-29,-43,-19,3,3,-26,-2,1,23,5,-19,12,36,25,0,-1,32,17,-13,28,29,49,-1,-1,37,13,22,36,-5,53,1,-4,-20,-22,-8,-13,-44,-3,-3,0,-1,-32,-26,-13,-32,-36,3],"bias":203},{"w":[-2,-6,-5,15,4,-16,-19,-4,4,27,-1,17,4,12,31,3,-3,24,-1,31,25,28,23,1,-4,-19,-7,4,-7,11,29,-1,1,-17,-21,-44,-20,-7,3,-4,3,-13,-22,-13,2,-24,-2,0,-3,0,-7,-10,-24,-20,11,2,-2,19,9,4,-12,-14,-5,-3],"bias":-92},{"w":[4,-21,9,-32,-15,7,-22,1,-3,-16,1,-12,-8,-7,-8,1,-4,18,14,-8,-30,-10,14,-3,2,22,27,-11,-16,-12,18,0,3,38,11,-4,-32,-3,17,-5,-4,28,21,18,-5,14,16,4,-3,5,11,8,2,12,-8,-4,-2,-43,-8,36,23,-20,-33,-2],"bias":-220},{"w":[-3,-21,-17,-3,-15,-17,21,2,3,-25,-31,19,-9,-28,-29,-2,-3,6,2,26,5,-38,-38,0,3,19,8,0,15,-19,-24,4,-2,-10,4,14,26,-19,-27,5,4,-2,-37,-10,40,-13,-49,-3,1,-4,-16,-18,13,-9,-2,1,4,14,16,6,-6,-17,20,1],"bias":266}],[{"w":[-20,-6,-13,-8,-24,-27,-21,-30,-4,-15,-13,-5,16,7,19,2,-16,-38,-6,9,-6,-16,23,-13],"bias":2254},{"w":[22,5,-17,-18,-23,18,21,1,-3,-16,-5,3,-15,-2,-10,-6,8,11,-1,-42,3,-4,-29,20],"bias":8581},{"w":[2,-13,-36,-9,-33,-4,8,-2,2,-22,-29,1,-18,8,-11,-9,26,15,-2,21,-1,-12,-10,-16],"bias":331},{"w":[-16,1,-11,-4,15,3,-27,-16,-5,23,-30,-11,-38,2,5,-8,16,-3,6,8,-37,-4,-14,-14],"bias":2944},{"w":[12,20,0,10,-29,-6,-24,40,2,-35,13,0,11,0,-24,2,-28,-6,9,-18,17,-2,-14,7],"bias":-1544},{"w":[-13,-29,29,20,-12,-30,5,6,4,20,17,-8,-21,-4,24,2,-34,7,-3,-6,-47,-16,0,11],"bias":-1217},{"w":[1,-37,-26,28,-24,-22,-8,-3,7,-47,16,1,1,0,3,-4,1,12,4,-27,-32,0,11,-16],"bias":-1988},{"w":[-29,14,12,-12,1,-13,-28,-22,-1,-16,13,-3,-13,-3,-14,0,2,1,1,7,30,-6,-23,-27],"bias":130},{"w":[7,-8,-2,-20,7,-28,2,-14,5,-3,4,3,13,1,-24,-7,-35,17,1,5,-18,-13,1,-22],"bias":-2862},{"w":[-22,12,7,-14,5,16,15,-16,-10,10,-38,-8,12,-6,-16,-3,-12,-35,4,7,-17,10,-9,2],"bias":-3816}]]},"soft":2.5937424601000023,"tested":[491,512],"classes":["0","1","2","3","4","5","6","7","8","9"]},
+penguins: {"net":{"inputScale":64,"scale":16384,"weights":[[{"w":[-14,-64,-12,-18,-64,-64,-64,-64,-64],"bias":-4096},{"w":[13,-64,64,64,1,-30,49,-64,26],"bias":1055},{"w":[52,14,-20,-36,2,16,-51,14,4],"bias":1055},{"w":[-59,29,-13,8,20,-5,13,-8,64],"bias":338}],[{"w":[64,-17,-2,34],"bias":-22938},{"w":[-64,-64,26,-41],"bias":3277},{"w":[19,32,-64,-64],"bias":58573}]]},"soft":6.115909044841463,"tested":[69,69],"answer":"species","classes":["Adelie","Chinstrap","Gentoo"],"columns":[{"name":"bill_length_mm","mean":43.77450980392156,"sd":5.549672067232934,"min":32.1,"max":55.9},{"name":"bill_depth_mm","mean":17.17794117647059,"sd":1.968814134086559,"min":13.1,"max":21.5},{"name":"flipper_length_mm","mean":200.8921568627451,"sd":13.780425775847034,"min":172,"max":231},{"name":"body_mass_g","mean":4203.308823529412,"sd":802.0375142322653,"min":2900,"max":6300},{"name":"sex","choices":["male","female"]},{"name":"island","choices":["Biscoe","Dream","Torgersen"]}],"size":9},
+};
+
+</script>
+    <script>
 (function () {
   'use strict';
   const M = MetaSearch,
@@ -9303,6 +9353,15 @@ const TableImport = (function () {
     refresh = App.mount($('tryModel'), () => packed, App.texts(language), App.tools);
   }
   document.head.append(Object.assign(document.createElement('style'), { textContent: App.css }));
+  // Apps that were trained beforehand have their own pages in the main menu.
+  function readyApps() {
+    const text = App.texts(document.documentElement.lang.slice(0, 2));
+    for (const name of ['draw', 'penguins']) {
+      const model = SilicaReady[name];
+      App.mount($(name + 'App'), () => model, text, App.tools);
+      $(name + 'Tested').textContent = T`ทายถูก ${model.tested[0]} จาก ${model.tested[1]} ตัวอย่างที่ไม่ได้ใช้ฝึก`;
+    }
+  }
   function render() {
     const h = run.history[cursor],
       b = h.core.best,
@@ -9457,7 +9516,6 @@ const TableImport = (function () {
     if (latest() === run.config.rounds) run.extend(Math.min(8, 80 - latest()));
     start();
   };
-  $('metaMode').onclick = () => (location.hash = 'network');
   $('metaMetric').onchange = chart;
   $('metaPrev').onclick = () => go(cursor - 1);
   $('metaNext').onclick = () => go(cursor + 1);
@@ -9565,7 +9623,9 @@ const TableImport = (function () {
   });
   run.finish();
   go(latest());
+  readyApps();
   I18N.listen(render);
+  I18N.listen(readyApps);
 })();
 
 </script>

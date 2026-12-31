@@ -193,7 +193,7 @@ const { predict } = require('./my-model/predict.js')
 console.log(predict({ bill_length_mm: 39.1, sex: 'male' }))
 ```
 
-แอปใน [apps](../apps) สร้างด้วยสองคำสั่งแรก คำสั่ง `node bundle.js` ปรับหน้าจอของแอปตามโค้ดล่าสุดโดยไม่แตะโมเดล ชุดทดสอบอยู่ใน [table-test.cjs](table-test.cjs)
+แอปใน [apps](../apps) สร้างด้วยสองคำสั่งแรก คำสั่ง `node bundle.js` ปรับหน้าจอของแอปตามโค้ดล่าสุดโดยไม่แตะโมเดล และคัดลอกโมเดลไปไว้ใน models.js ให้เมนู **วาดตัวเลข** กับ **ทายเพนกวิน** ของหน้าหลักใช้ ชุดทดสอบอยู่ใน [table-test.cjs](table-test.cjs)
 
 ## โจทย์ตัวเลขเขียนมือ
 

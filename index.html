@@ -18,7 +18,8 @@
         </div>
         <div class="modeTabs">
           <button id="metaMode">โครงข่าย AI</button><button id="jointMode">วิวัฒนาการร่วม</button
-          ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button>
+          ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button
+          ><button id="drawMode">วาดตัวเลข</button><button id="penguinsMode">ทายเพนกวิน</button>
         </div>
         <div class="push row">
           <select id="language" aria-label="Language"></select>
@@ -34,6 +35,20 @@
         </div>
       </nav>
     </header>
+    <main id="drawLab" class="wrap" hidden>
+      <section class="heading">
+        <h1>วาดตัวเลขให้ AI อ่าน</h1>
+        <div class="subtitle" id="drawTested"></div>
+      </section>
+      <section class="panel metaStrategy"><div id="drawApp"></div></section>
+    </main>
+    <main id="penguinsLab" class="wrap" hidden>
+      <section class="heading">
+        <h1>ทายพันธุ์เพนกวิน</h1>
+        <div class="subtitle" id="penguinsTested"></div>
+      </section>
+      <section class="panel metaStrategy"><div id="penguinsApp"></div></section>
+    </main>
     <main id="metaLab" class="wrap" hidden>
       <section class="heading row">
         <div>
@@ -853,6 +868,7 @@
     <script src="meta/artifacts.js"></script>
     <script src="meta/sample.js"></script>
     <script src="meta/import.js"></script>
+    <script src="apps/models.js"></script>
     <script src="meta/panel.js"></script>
   </body>
 </html>

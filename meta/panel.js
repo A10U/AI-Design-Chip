@@ -672,6 +672,15 @@
     refresh = App.mount($('tryModel'), () => packed, App.texts(language), App.tools);
   }
   document.head.append(Object.assign(document.createElement('style'), { textContent: App.css }));
+  // Apps that were trained beforehand have their own pages in the main menu.
+  function readyApps() {
+    const text = App.texts(document.documentElement.lang.slice(0, 2));
+    for (const name of ['draw', 'penguins']) {
+      const model = SilicaReady[name];
+      App.mount($(name + 'App'), () => model, text, App.tools);
+      $(name + 'Tested').textContent = T`ทายถูก ${model.tested[0]} จาก ${model.tested[1]} ตัวอย่างที่ไม่ได้ใช้ฝึก`;
+    }
+  }
   function render() {
     const h = run.history[cursor],
       b = h.core.best,
@@ -826,7 +835,6 @@
     if (latest() === run.config.rounds) run.extend(Math.min(8, 80 - latest()));
     start();
   };
-  $('metaMode').onclick = () => (location.hash = 'network');
   $('metaMetric').onchange = chart;
   $('metaPrev').onclick = () => go(cursor - 1);
   $('metaNext').onclick = () => go(cursor + 1);
@@ -934,5 +942,7 @@
   });
   run.finish();
   go(latest());
+  readyApps();
   I18N.listen(render);
+  I18N.listen(readyApps);
 })();

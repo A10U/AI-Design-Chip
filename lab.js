@@ -145,29 +145,33 @@
         'NumLang-' + $('example').value + '-' + $('target').value,
       );
   };
+  // Every page of the main menu: its address, its tab and its content.
+  const pages = {
+    network: ['metaMode', 'metaLab'],
+    joint: ['jointMode', 'jointLab'],
+    language: ['langMode', 'compilerLab'],
+    chip: ['chipMode', 'chipLab'],
+    draw: ['drawMode', 'drawLab'],
+    penguins: ['penguinsMode', 'penguinsLab'],
+  };
   function display() {
-    const isChip = location.hash === '#chip';
-    const isLang = location.hash === '#language';
-    const isJoint = location.hash === '#joint',
-      isMeta = !isJoint && !isChip && !isLang;
-    $('metaMode').classList.toggle('active', isMeta);
-    $('metaLab').hidden = $('metaSave').hidden = $('metaLoad').hidden = !isMeta;
-    $('jointLab').hidden = !isJoint;
-    $('jointMode').classList.toggle('active', isJoint);
-    $('coSave').hidden = $('coLoad').hidden = !isJoint;
-    $('chipLab').hidden = !isChip;
-    $('compilerLab').hidden = !isLang;
-    $('chipMode').classList.toggle('active', isChip);
-    $('langMode').classList.toggle('active', isLang);
-    $('save').hidden = $('help').hidden = !isChip;
-    if (isChip) graph();
+    const name = location.hash.slice(1),
+      open = Object.hasOwn(pages, name) ? name : 'network';
+    for (const [page, [tab, content]] of Object.entries(pages)) {
+      $(tab).classList.toggle('active', page === open);
+      $(content).hidden = page !== open;
+    }
+    $('metaSave').hidden = $('metaLoad').hidden = open !== 'network';
+    $('coSave').hidden = $('coLoad').hidden = open !== 'joint';
+    $('save').hidden = $('help').hidden = open !== 'chip';
+    if (open === 'chip') graph();
     else {
       if (timer !== null) pause();
-      if (isLang) execute();
+      if (open === 'language') execute();
     }
   }
-  $('langMode').onclick = () => (location.hash = 'language');
-  $('chipMode').onclick = $('inspectChip').onclick = () => (location.hash = 'chip');
+  for (const [page, [tab]] of Object.entries(pages)) $(tab).onclick = () => (location.hash = page);
+  $('inspectChip').onclick = $('chipMode').onclick;
   window.addEventListener('hashchange', display);
   loadTask();
   display();
