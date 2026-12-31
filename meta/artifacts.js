@@ -74,6 +74,7 @@
       throw Error('Invalid history');
     const config = Object.fromEntries(Object.keys(M.defaults).map((k) => [k, file.config[k]]));
     if (typeof config.dataset !== 'string') throw Error('Invalid dataset');
+    if (config.dataset === 'table') config.table = file.config.table;
     const s = M.create(config, { guard: file.format !== 'silica-meta-v3' });
     for (let i = 0; i < file.round; i++) s.step();
     const h = s.history.at(-1);

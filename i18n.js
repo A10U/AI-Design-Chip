@@ -1208,10 +1208,237 @@
     สลับ: ['swap', '替换', '入れ替え', '교체'],
     สลับสี่มุม: ['Four corners', '四角交替', '四隅の交互配置', '네 모서리'],
     ตัวเลขเขียนมือ: ['Handwritten digits', '手写数字', '手書き数字', '손글씨 숫자'],
+    ใช้ข้อมูลของฉัน: ['Use my data', '使用我的数据', '自分のデータを使う', '내 데이터 사용'],
+    ลองใช้โมเดลนี้: ['Try this model', '试用这个模型', 'このモデルを試す', '이 모델 써 보기'],
+    บันทึกเป็นแอป: ['Save as app', '保存为应用', 'アプリとして保存', '앱으로 저장'],
+    'แอปเป็นไฟล์ HTML ไฟล์เดียว เปิดได้โดยไม่ต้องต่อเน็ตและส่งต่อได้': [
+      'The app is a single HTML file. It opens without internet and can be passed on.',
+      '应用是单个 HTML 文件，无需联网即可打开，也可以转发给别人。',
+      'アプリは 1 つの HTML ファイルで、ネット接続なしで開け、人に渡すこともできます。',
+      '앱은 HTML 파일 하나로, 인터넷 없이 열 수 있고 다른 사람에게 전달할 수도 있습니다.',
+    ],
+    'ในแอปไม่มีแถวข้อมูลของคุณ แต่มีชื่อคอลัมน์ ตัวเลือก และค่าต่ำสุดกับสูงสุดของแต่ละคอลัมน์ ส่วนไฟล์ JSON เก็บตารางไว้ทั้งหมด': [
+      'It holds none of your data rows, but it does hold the column names, the choices, and the lowest and highest value of each column. The JSON file keeps the whole table.',
+      '应用中不含您的数据行，但包含列名、选项以及每列的最小值和最大值。JSON 文件则会保存整张表格。',
+      'データの行は含みませんが、列名、選択肢、各列の最小値と最大値は含みます。JSON ファイルには表全体が保存されます。',
+      '앱에 데이터 행은 들어가지 않지만 열 이름, 선택지, 각 열의 최솟값과 최댓값은 들어갑니다. JSON 파일에는 표 전체가 저장됩니다.',
+    ],
+    คำตอบจริง: ['True answer', '真实答案', '正解', '실제 답'],
+    จำนวนแถว: ['Rows', '行数', '行数', '행 수'],
+    ทายถูก: ['Correct', '正确', '正答', '정답'],
+    มักทายผิดเป็น: ['Often mistaken for', '常误判为', '間違えやすい答え', '자주 틀리는 답'],
+    ตารางข้อมูลของฉัน: ['My data table', '我的数据表', '自分のデータ表', '내 데이터 표'],
+    'ตัวเลขที่วาดบนจอ 0–9 · วาดให้ AI อ่านเองได้': [
+      'Digits drawn on screen 0–9 · draw your own',
+      '屏幕手绘数字 0–9 · 可以自己画',
+      '画面に描いた数字 0–9 · 自分で描けます',
+      '화면에 그린 숫자 0–9 · 직접 그려 볼 수 있음',
+    ],
+    'เลือกไฟล์ CSV': ['Choose a CSV file', '选择 CSV 文件', 'CSV ファイルを選ぶ', 'CSV 파일 선택'],
+    ลองกับตัวอย่างนกเพนกวิน: [
+      'Try the penguin sample',
+      '试用企鹅示例',
+      'ペンギンの例を試す',
+      '펭귄 예제로 해 보기',
+    ],
+    'คอลัมน์ที่ให้ AI ทาย': [
+      'Column for the AI to predict',
+      '让 AI 预测的列',
+      'AI に予測させる列',
+      'AI가 예측할 열',
+    ],
+    'หรือคัดลอกตารางจาก Excel หรือ Google Sheets มาวางที่นี่ แถวแรกเป็นชื่อคอลัมน์': [
+      'Or copy a table from Excel or Google Sheets and paste it here, with column names in the first row',
+      '或从 Excel 或 Google 表格复制表格并粘贴到这里，第一行为列名',
+      'または Excel や Google スプレッドシートの表をコピーしてここに貼り付けます。1 行目は列名です',
+      '또는 Excel이나 Google 스프레드시트의 표를 복사해 여기에 붙여 넣으세요. 첫 행은 열 이름입니다',
+    ],
+    คอลัมน์ที่ใช้ทาย: ['Columns to predict from', '用于预测的列', '予測に使う列', '예측에 쓸 열'],
+    แถว: ['rows', '行', '行', '행'],
+    'ถ้าตอบแบบที่พบบ่อยที่สุดเสมอ จะถูก {0}': [
+      'Always giving the most common answer would be right {0} of the time',
+      '始终回答最常见的答案，正确率为 {0}',
+      '常に最も多い答えを選ぶと正答率は {0}',
+      '항상 가장 흔한 답을 고르면 정답률 {0}',
+    ],
+    'แถวมีน้อย ความแม่นจริงอาจต่างจากนี้มาก': [
+      'With so few rows, real accuracy may differ a lot',
+      '行数较少，实际准确率可能相差很大',
+      '行数が少ないため、実際の精度は大きく異なる場合があります',
+      '행이 적어 실제 정확도는 크게 다를 수 있습니다',
+    ],
+    ผลแยกตามคำตอบ: ['Results by answer', '按答案统计的结果', '答えごとの結果', '답별 결과'],
+    'ทาย {0}': ['Predict {0}', '预测 {0}', '{0} を予測', '{0} 예측'],
+    ตัวเลขที่วาดบนจอ: ['Digits drawn on screen', '屏幕手绘数字', '画面に描いた数字', '화면에 그린 숫자'],
+    วาดตัวเลขหนึ่งตัวในกรอบ: [
+      'Draw one digit in the box',
+      '在框内画一个数字',
+      '枠の中に数字を 1 つ描いてください',
+      '칸 안에 숫자 하나를 그리세요',
+    ],
+    พื้นที่วาดตัวเลข: ['Digit drawing area', '数字绘制区', '数字を描く場所', '숫자 그리기 영역'],
+    ล้างแล้ววาดใหม่: ['Clear', '清除重画', '消して描き直す', '지우고 다시 그리기'],
+    'ภาพที่ AI เห็น': ['What the AI sees', 'AI 看到的图像', 'AI が見ている画像', 'AI가 보는 이미지'],
+    ตัวเลขที่อ่านได้: ['Digit read', '识别出的数字', '読み取った数字', '읽은 숫자'],
+    กรอกค่าเพื่อดูคำตอบ: [
+      'Enter values to see the answer',
+      '输入数值以查看答案',
+      '値を入力すると答えが表示されます',
+      '값을 입력하면 답이 표시됩니다',
+    ],
+    'ช่องที่เว้นว่างถือว่าไม่ทราบค่า คำตอบอาจแม่นน้อยลง': [
+      'Blank fields count as unknown, so the answer may be less accurate',
+      '空白项视为未知，答案可能不够准确',
+      '空欄は不明として扱うため、答えの精度が下がる場合があります',
+      '빈칸은 알 수 없는 값으로 처리하므로 답이 덜 정확할 수 있습니다',
+    ],
+    '{0} อยู่นอกช่วงที่ AI เคยเรียน ({1} ถึง {2}) คำตอบอาจเชื่อถือไม่ได้': [
+      '{0} is outside the range the AI has learned ({1} to {2}), so the answer may be unreliable',
+      '{0} 超出 AI 学过的范围（{1} 至 {2}），答案可能不可靠',
+      '{0} は AI が学習した範囲（{1}〜{2}）の外です。答えは信頼できない場合があります',
+      '{0} 값이 AI가 학습한 범위({1}~{2})를 벗어나 답을 믿기 어려울 수 있습니다',
+    ],
+    'ทายทั้งไฟล์ CSV': [
+      'Predict a whole CSV file',
+      '预测整个 CSV 文件',
+      'CSV ファイル全体を予測',
+      'CSV 파일 전체 예측',
+    ],
+    'ไฟล์นี้ไม่มีคอลัมน์ “{0}”': [
+      'This file has no column “{0}”',
+      '此文件没有“{0}”列',
+      'このファイルに「{0}」列がありません',
+      '이 파일에는 ‘{0}’ 열이 없습니다',
+    ],
+    'ทายแล้ว {0} แถว บันทึกเป็น {1}': [
+      'Predicted {0} rows, saved as {1}',
+      '已预测 {0} 行，保存为 {1}',
+      '{0} 行を予測し、{1} に保存しました',
+      '{0}행을 예측해 {1}(으)로 저장했습니다',
+    ],
+    '{0} แถวมีค่าว่างหรือค่าที่ AI ไม่เคยเรียน ควรตรวจซ้ำ': [
+      '{0} rows have blanks or values the AI has not learned, so check them',
+      '{0} 行含空白或 AI 未学过的值，请复核',
+      '{0} 行に空欄または AI が未学習の値があります。確認してください',
+      '{0}행에 빈칸이나 AI가 학습하지 않은 값이 있으니 확인하세요',
+    ],
+    ความมั่นใจ: ['Confidence', '置信度', '確信度', '확신도'],
+    ค่าที่ควรตรวจ: ['Values to check', '需复核的值', '確認が必要な値', '확인할 값'],
+    'วาดตัวเลขให้ AI อ่าน': [
+      'Draw a digit for the AI to read',
+      '画一个数字让 AI 识别',
+      '数字を描いて AI に読ませる',
+      '숫자를 그리면 AI가 읽습니다',
+    ],
+    'ทายถูก {0} จาก {1} ตัวอย่างที่ไม่ได้ใช้ฝึก': [
+      'Correct on {0} of {1} examples that were not used for training',
+      '在 {1} 个未用于训练的样本中答对 {0} 个',
+      '学習に使っていない {1} 件のうち {0} 件に正解',
+      '학습에 쓰지 않은 {1}개 중 {0}개 정답',
+    ],
+    'ทำงานในเครื่องนี้ ไม่ส่งข้อมูลออกไปไหน สร้างด้วย Silica': [
+      'Runs on this device and sends your data nowhere. Made with Silica.',
+      '在本机运行，不会发送任何数据。由 Silica 生成。',
+      'この端末で動作し、データをどこにも送信しません。Silica で作成。',
+      '이 기기에서 실행되며 데이터를 어디에도 보내지 않습니다. Silica로 만듦.',
+    ],
+    ตัวเลข: ['number', '数值', '数値', '숫자'],
+    '{0} แบบ': ['{0} choices', '{0} 种', '{0} 種類', '{0}종류'],
+    มีค่าเดียว: ['only one value', '只有一个值', '値が 1 種類だけ', '값이 하나뿐'],
+    เลขลำดับหรือรหัส: ['row number or ID', '行号或编号', '行番号または ID', '행 번호 또는 ID'],
+    ข้อความหลากหลายเกินไป: [
+      'too many different texts',
+      '文本种类过多',
+      '文字の種類が多すぎます',
+      '텍스트 종류가 너무 많음',
+    ],
+    'ตัวเลข ไม่นับค่าอย่าง {0}': [
+      'number, ignoring {0}',
+      '数字，忽略 {0} 等值',
+      '数値（{0} などは無視）',
+      '숫자 ({0} 같은 값은 무시)',
+    ],
+    'คอลัมน์ที่ให้ทายต้องมีคำตอบอย่างน้อย 2 แบบ': [
+      'The column to predict needs at least 2 different answers',
+      '要预测的列至少需要 2 种答案',
+      '予測する列には 2 種類以上の答えが必要です',
+      '예측할 열에는 답이 2종류 이상 있어야 합니다',
+    ],
+    'คอลัมน์ที่ให้ทายมี {0} คำตอบ รองรับ 2–10 แบบ เลือกคอลัมน์อื่นหรือจัดกลุ่มคำตอบก่อน': [
+      'The column to predict has {0} different answers. 2–10 are supported, so choose another column or group the answers first.',
+      '要预测的列有 {0} 种答案，仅支持 2–10 种。请选择其他列或先将答案分组。',
+      '予測する列に答えが {0} 種類あります。対応は 2〜10 種類です。別の列を選ぶか、先に答えをまとめてください。',
+      '예측할 열에 답이 {0}종류 있습니다. 2~10종류만 지원하니 다른 열을 고르거나 먼저 답을 묶어 주세요.',
+    ],
+    'มี {0} แถวที่มีคำตอบ ต้องมีอย่างน้อย 30 แถว': [
+      '{0} rows have an answer. At least 30 are needed.',
+      '有答案的行只有 {0} 行，至少需要 30 行。',
+      '答えのある行は {0} 行です。30 行以上必要です。',
+      '답이 있는 행이 {0}개입니다. 30개 이상 필요합니다.',
+    ],
+    'คำตอบ “{0}” มีเพียง {1} แถว ต้องมีอย่างน้อย 5 แถว ลองดูว่าสะกดผิดหรือไม่': [
+      'The answer “{0}” has only {1} rows and needs at least 5. Check whether it is misspelled.',
+      '答案“{0}”只有 {1} 行，至少需要 5 行。请检查是否拼写有误。',
+      '答え「{0}」は {1} 行しかありません。5 行以上必要です。入力ミスがないか確認してください。',
+      '‘{0}’ 답이 {1}행뿐입니다. 5행 이상 필요하니 오타가 아닌지 확인하세요.',
+    ],
+    'เลือกคอลัมน์ที่ใช้ทายอย่างน้อย 1 คอลัมน์': [
+      'Choose at least 1 column to predict from',
+      '请至少选择 1 个用于预测的列',
+      '予測に使う列を 1 つ以上選んでください',
+      '예측에 쓸 열을 1개 이상 선택하세요',
+    ],
+    'คอลัมน์ที่เลือกใช้ {0} ช่อง รองรับไม่เกิน {1} ช่อง เลือกให้น้อยลง': [
+      'The chosen columns take {0} inputs and {1} is the limit. Choose fewer.',
+      '所选列占用 {0} 个输入，上限为 {1} 个，请减少选择。',
+      '選んだ列は入力を {0} 個使います。上限は {1} 個なので減らしてください。',
+      '선택한 열이 입력 {0}개를 씁니다. 최대 {1}개이니 줄여 주세요.',
+    ],
+    'ใช้ตารางเดิม {0}': [
+      'Using the current table {0}',
+      '使用当前表格 {0}',
+      '現在の表 {0} を使用',
+      '현재 표 {0} 사용',
+    ],
+    'สุ่มใช้ {0} จาก {1} แถว': [
+      'Using a sample of {0} of {1} rows',
+      '从 {1} 行中抽样使用 {0} 行',
+      '{1} 行のうち {0} 行を抽出して使用',
+      '{1}행 중 {0}행을 표본으로 사용',
+    ],
+    'พร้อมใช้ {0} แถว': ['{0} rows ready', '{0} 行可用', '{0} 行を使用できます', '{0}행 사용 가능'],
+    'คำตอบ {0} แบบ': ['{0} different answers', '{0} 种答案', '答えは {0} 種類', '답 {0}종류'],
+    'ข้าม {0} แถวที่ไม่มีคำตอบ': [
+      'skipped {0} rows without an answer',
+      '跳过 {0} 行无答案的数据',
+      '答えのない {0} 行を除外',
+      '답이 없는 {0}행 제외',
+    ],
+    ตารางที่วาง: ['Pasted table', '粘贴的表格', '貼り付けた表', '붙여 넣은 표'],
+    'ไฟล์ใหญ่เกิน 8 MB': [
+      'The file is larger than 8 MB',
+      '文件超过 8 MB',
+      'ファイルが 8 MB を超えています',
+      '파일이 8MB를 넘습니다',
+    ],
+    'เปิดไฟล์ Excel ตรง ๆ ไม่ได้ ให้คัดลอกตารางมาวาง หรือบันทึกเป็น CSV ก่อน': [
+      'Excel files cannot be opened directly. Paste the table or save it as CSV first.',
+      '无法直接打开 Excel 文件。请粘贴表格，或先另存为 CSV。',
+      'Excel ファイルは直接開けません。表を貼り付けるか、先に CSV で保存してください。',
+      'Excel 파일은 바로 열 수 없습니다. 표를 붙여 넣거나 먼저 CSV로 저장하세요.',
+    ],
+    'ตารางของคุณแบ่งทุกคำตอบเป็นชุดฝึก 60% ชุดตรวจสอบ 20% และชุดทดสอบ 20% ค่าเฉลี่ย ช่วงค่า และตัวเลือกคำนวณจากชุดฝึกเท่านั้น ถ้ามีเกิน 3,000 แถวจะสุ่มใช้บางส่วน ตัวเลขที่วาดบนจอฝึกจากเส้นปากกาของคน 30 คน และทดสอบกับอีก 14 คน ข้อมูลโดย E. Alpaydin และ F. Alimoglu จาก UCI ใช้ภายใต้ CC BY 4.0':
+      [
+        'Your table is divided within each answer into 60% training, 20% validation and 20% test rows. Averages, ranges and choices come from the training rows only. Above 3,000 rows, a sample is used. Digits drawn on screen are trained on pen strokes from 30 people and tested on 14 others. Data by E. Alpaydin and F. Alimoglu, UCI, CC BY 4.0.',
+        '您的表格会在每种答案内按 60% 训练、20% 验证、20% 测试划分。平均值、范围和选项仅由训练行计算。超过 3,000 行时会抽样使用。屏幕手绘数字用 30 人的笔迹训练，并用另外 14 人的笔迹测试。数据来自 E. Alpaydin 和 F. Alimoglu，UCI，CC BY 4.0。',
+        '表は答えごとに学習用 60%、検証用 20%、テスト用 20% に分けます。平均、範囲、選択肢は学習用の行だけから求めます。3,000 行を超える場合は一部を抽出します。画面に描いた数字は 30 人のペンの筆跡で学習し、別の 14 人でテストします。データは E. Alpaydin、F. Alimoglu、UCI、CC BY 4.0。',
+        '표는 답마다 학습 60%, 검증 20%, 테스트 20%로 나눕니다. 평균, 범위, 선택지는 학습 행에서만 계산합니다. 3,000행이 넘으면 일부를 표본으로 씁니다. 화면에 그린 숫자는 30명의 펜 획으로 학습하고 다른 14명의 획으로 테스트합니다. 데이터: E. Alpaydin, F. Alimoglu, UCI, CC BY 4.0.',
+      ],
     ปิดหน้าต่าง: ['Close', '关闭', '閉じる', '닫기'],
   };
   const normalize = (s) => s.replace(/\s+/g, ' ').trim();
-  if (typeof module !== 'undefined') return (module.exports = { languages, words, normalize });
+  const translate = (text, to) => words[text]?.[order.indexOf(to)] ?? text;
+  if (typeof module !== 'undefined') return (module.exports = { languages, words, normalize, translate });
 
   function stored() {
     try {
@@ -1224,7 +1451,7 @@
   let language =
     wanted.map((x) => (x || '').toLowerCase().split('-')[0]).find((x) => Object.hasOwn(languages, x)) || 'en';
   // Translate a complete Thai label.
-  const tr = (text) => words[text]?.[order.indexOf(language)] ?? text;
+  const tr = (text) => translate(text, language);
   // Translate a template: T`รุ่น ${n}` looks up "รุ่น {0}".
   const T = (parts, ...values) =>
     tr(parts.reduce((s, part, i) => s + '{' + (i - 1) + '}' + part)).replace(
@@ -1244,7 +1471,7 @@
         node.nodeValue = language === 'th' ? text : text.match(/^\s*/)[0] + tr(key) + text.match(/\s*$/)[0];
       });
   }
-  for (const name of ['aria-label', 'title'])
+  for (const name of ['aria-label', 'title', 'placeholder'])
     for (const el of document.querySelectorAll('[' + name + ']')) {
       const text = el.getAttribute(name);
       if (Object.hasOwn(words, text)) fixed.push(() => el.setAttribute(name, tr(text)));
@@ -1267,7 +1494,7 @@
     }
     apply();
   };
-  root.I18N = { T, tr, listen: (update) => listeners.push(update) };
+  root.I18N = { T, tr, languages, translate, listen: (update) => listeners.push(update) };
   root.T = T;
   root.tr = tr;
   apply();

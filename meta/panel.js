@@ -2,12 +2,14 @@
   'use strict';
   const M = MetaSearch,
     N = SilicaNet,
-    A = MetaFiles;
+    A = MetaFiles,
+    App = SilicaApp;
   const percent = (v) => (v * 100).toFixed(1) + '%';
   const topology = (b) =>
     [b.net.weights[0][0].w.length, ...b.net.weights.map((layer) => layer.length)].join(' → ');
-  const isImage = () => run.config.dataset === 'digits';
-  const unit = () => (isImage() ? T`ภาพ` : T`จุด`);
+  const isImage = () => ['digits', 'pen'].includes(run.config.dataset);
+  const isTable = () => run.config.dataset === 'table';
+  const unit = () => (isImage() ? T`ภาพ` : isTable() ? T`แถว` : T`จุด`);
   const selection = { elite: 'เลือกตัวที่ดีที่สุด', uniform: 'สุ่มเท่ากัน', rank: 'ถ่วงตามอันดับ', tournament: 'แข่งขัน' };
   const policyName = (p) =>
     tr(selection[p.selection]) +
@@ -104,11 +106,45 @@
       total = out.reduce((sum, x) => sum + Math.exp(x - top), 0);
     $('metaPoint').textContent = T`ทาย ${best} · เฉลย ${point.label} · มั่นใจ ${percent(1 / total)}`;
   }
+  // How often each answer in a table is right, and what it is mistaken for.
+  function showAnswers() {
+    const { classes } = run.config.table,
+      rows = run.data[$('metaSplit').value],
+      count = classes.map(() => classes.map(() => 0));
+    for (const row of rows) count[row.label][N.read(chosen().net, row).label]++;
+    const sizes = count.map((line) => line.reduce((a, b) => a + b, 0));
+    $('metaAnswers').tBodies[0].replaceChildren(
+      ...count.map((line, k) => {
+        const wrong = line.map((n, i) => (i === k ? 0 : n)),
+          most = Math.max(...wrong),
+          tr = document.createElement('tr');
+        for (const text of [
+          classes[k],
+          sizes[k],
+          line[k] + ' (' + Math.round((100 * line[k]) / (sizes[k] || 1)) + '%)',
+          most ? classes[wrong.indexOf(most)] + ' × ' + most : '–',
+        ])
+          tr.append(Object.assign(document.createElement('td'), { textContent: text }));
+        return tr;
+      }),
+    );
+    $('metaPoint').textContent =
+      T`ถ้าตอบแบบที่พบบ่อยที่สุดเสมอ จะถูก ${percent(Math.max(...sizes) / rows.length)}` +
+      (rows.length < 50 ? ' · ' + T`แถวมีน้อย ความแม่นจริงอาจต่างจากนี้มาก` : '');
+  }
   function drawMap() {
     const b = chosen(),
-      net = b.net;
-    $('metaMapTitle').textContent = isImage() ? T`ตัวเลขที่ AI อ่าน` : T`ขอบเขตการจำแนก`;
-    for (const e of document.querySelectorAll('.planeOnly')) e.hidden = isImage();
+      net = b.net,
+      plane = !isImage() && !isTable();
+    $('metaMapTitle').textContent = isImage()
+      ? T`ตัวเลขที่ AI อ่าน`
+      : isTable()
+        ? T`ผลแยกตามคำตอบ`
+        : T`ขอบเขตการจำแนก`;
+    for (const e of document.querySelectorAll('.planeOnly')) e.hidden = !plane;
+    map.hidden = isTable();
+    $('metaAnswers').hidden = !isTable();
+    if (isTable()) return showAnswers();
     if (isImage()) return drawDigits();
     map.setAttribute('aria-label', T`ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่`);
     fillSurface(net);
@@ -208,8 +244,8 @@
   }
   function diagram(b) {
     if (isImage()) return weightMaps(b);
-    const sizes = [2, ...b.g.arch.widths, 1],
-      net = b.net;
+    const net = b.net,
+      sizes = [net.weights[0][0].w.length, ...net.weights.map((layer) => layer.length)];
     const at = (l, i) => [
       70 + (460 * l) / (sizes.length - 1),
       148 + (i - (sizes[l] - 1) / 2) * Math.min(76, 211 / Math.max(1, sizes[l] - 1)),
@@ -256,7 +292,7 @@
             '</title></path>';
         }
     sizes.forEach((n, l) => {
-      const radius = n > 6 ? 9 : n > 4 ? 13 : 18;
+      const radius = n > 12 ? 80 / n : n > 6 ? 9 : n > 4 ? 13 : 18;
       const x = at(l, 0)[0],
         color = l === 0 ? '#454d75' : l === sizes.length - 1 ? '#138875' : violet;
       for (let i = 0; i < n; i++) {
@@ -279,7 +315,7 @@
           '" fill="white" stroke="' +
           color +
           '" stroke-width="1.8"/>';
-        if (l === 0 || l === sizes.length - 1)
+        if (!isTable() && (l === 0 || l === sizes.length - 1))
           svg +=
             '<text x="' +
             x +
@@ -296,7 +332,8 @@
         '<text text-anchor="middle" x="' +
         x +
         '" y="292" font-size="14" fill="#565e7b">' +
-        (l === 0 ? T`อินพุต` : l === sizes.length - 1 ? T`ผลลัพธ์` : 'ReLU × ' + n) +
+        (l === 0 ? T`อินพุต` : l === sizes.length - 1 ? T`ผลลัพธ์` : 'ReLU') +
+        (isTable() || (l && l < sizes.length - 1) ? ' × ' + n : '') +
         '</text>';
     });
     $('networkDiagram').innerHTML = svg + '</svg>';
@@ -621,6 +658,20 @@
     }
     $('metaChart').innerHTML = svg + '</svg>';
   }
+  // The form keeps what the user typed while better models arrive.
+  let packed, shown, refresh;
+  function tryModel() {
+    const on = isTable() || run.config.dataset === 'pen',
+      language = document.documentElement.lang.slice(0, 2);
+    $('tryPanel').hidden = !on;
+    $('tryPrivacy').hidden = !isTable();
+    if (!on) return;
+    packed = App.pack(run, chosen());
+    if (shown?.run === run && shown.language === language) return refresh();
+    shown = { run, language };
+    refresh = App.mount($('tryModel'), () => packed, App.texts(language), App.tools);
+  }
+  document.head.append(Object.assign(document.createElement('style'), { textContent: App.css }));
   function render() {
     const h = run.history[cursor],
       b = h.core.best,
@@ -631,7 +682,11 @@
       busy = timer !== null,
       done = latest() === c.rounds;
     $('metaDesc').textContent =
-      tr(N.datasets[c.dataset]) + ' · ' + T`ฝึก ${c.epochs} Epoch · งบพื้นที่ ${c.budget}` + ' · Seed ' + c.seed;
+      (isTable() ? c.table.name + ' · ' + T`ทาย ${c.table.answer}` : tr(N.datasets[c.dataset])) +
+      ' · ' +
+      T`ฝึก ${c.epochs} Epoch · งบพื้นที่ ${c.budget}` +
+      ' · Seed ' +
+      c.seed;
     $('metaRun').innerHTML =
       icon(busy ? 'stop' : 'play') +
       (busy
@@ -645,7 +700,9 @@
     for (const id of [
       'metaCursor',
       'metaModel',
+      'metaOwn',
       'metaSetup',
+      'tryApp',
       'metaLoad',
       'metaSave',
       'metaCompiler',
@@ -672,6 +729,7 @@
       .join('');
     $('netShape').textContent = topology(b);
     diagram(b);
+    tryModel();
     drawMap();
     showCore(h);
     rules(h);
@@ -748,17 +806,18 @@
     }
   }
   function stop() {
-    clearInterval(timer);
+    clearTimeout(timer);
     timer = null;
     render();
   }
   function start() {
     cursor = latest();
-    timer = setInterval(() => {
+    // Wait after every round. A fixed interval would leave no time for taps when rounds are slow.
+    timer = setTimeout(() => {
       run.step();
       cursor = latest();
       if (cursor === run.config.rounds) stop();
-      else render();
+      else start();
     }, 150);
     render();
   }
@@ -779,28 +838,64 @@
           latest(),
       ),
     );
-  function fillOptions(c) {
-    for (const k of Object.keys(M.defaults)) $('metaForm').elements.namedItem(k).value = c[k];
+  const field = (k) => $('metaForm').elements.namedItem(k);
+  function checkOptions() {
+    const own = field('dataset').value === 'table';
+    $('tableFields').hidden = !own;
+    $('metaStart').disabled = own && !TableImport.table();
   }
-  $('metaSetup').onclick = () => {
-    fillOptions({ ...run.config, seed: (run.config.seed + 1) >>> 0 });
+  TableImport.onchange(checkOptions);
+  function fillOptions(c) {
+    for (const k of Object.keys(M.defaults)) field(k).value = c[k];
+    $('metaAdvanced').open = c.dataset !== 'table';
+    checkOptions();
+  }
+  // Digit fits are about 30 times larger, so suggest fewer epochs. Tables and
+  // drawn digits stop improving early.
+  const presets = {
+    digits: { epochs: 16 },
+    pen: { epochs: 16, rounds: 8 },
+    table: { epochs: 16, rounds: 8 },
+  };
+  const preset = (dataset) => ({ epochs: M.defaults.epochs, rounds: M.defaults.rounds, ...presets[dataset] });
+  function openOptions(c) {
+    TableImport.reuse(run.config.table || null);
+    fillOptions({ ...c, seed: (run.config.seed + 1) >>> 0 });
     $('metaDialog').showModal();
+  }
+  $('metaSetup').onclick = () => openOptions(run.config);
+  $('metaOwn').onclick = () => openOptions({ ...run.config, dataset: 'table', ...preset('table') });
+  $('metaDefault').onclick = () => {
+    const dataset = field('dataset').value;
+    fillOptions({ ...M.defaults, dataset, ...preset(dataset) });
   };
-  $('metaDefault').onclick = () => fillOptions(M.defaults);
-  // Digit fits are about 30 times larger, so suggest fewer epochs.
-  $('metaForm').elements.namedItem('dataset').onchange = (e) => {
-    $('metaForm').elements.namedItem('epochs').value = e.target.value === 'digits' ? 16 : M.defaults.epochs;
+  field('dataset').onchange = (e) => {
+    const { epochs, rounds } = preset(e.target.value);
+    field('epochs').value = epochs;
+    field('rounds').value = rounds;
+    $('metaAdvanced').open = e.target.value !== 'table';
+    checkOptions();
   };
+  // A wrong value inside the folded settings would block the form without a message.
+  $('metaForm').addEventListener('invalid', () => ($('metaAdvanced').open = true), true);
   $('metaForm').onsubmit = (e) => {
     e.preventDefault();
     const opts = Object.fromEntries(new FormData(e.target));
     for (const k of Object.keys(opts)) if (k !== 'dataset') opts[k] = Number(opts[k]);
+    if (opts.dataset === 'table') opts.table = TableImport.table();
     run = M.create(opts);
     point = null;
     $('metaDialog').close();
     start();
   };
-  $('metaModel').onclick = () => download(A.modelJS(chosen()), 'js', 'text/javascript', name() + '-predict');
+  $('metaModel').onclick = () =>
+    download(
+      isTable() ? App.library(packed) : A.modelJS(chosen()),
+      'js',
+      'text/javascript',
+      name() + '-predict',
+    );
+  $('tryApp').onclick = () => download(App.page(packed), 'html', 'text/html', name() + '-app');
   $('metaSave').onclick = () =>
     download(JSON.stringify(A.checkpoint(run, cursor), null, 2), 'json', 'application/json', name());
   $('metaCompiler').onclick = () =>
@@ -819,7 +914,7 @@
     try {
       if (f.size > 10000000) throw Error('Size');
       const restored = A.resume(JSON.parse(await f.text()));
-      clearInterval(timer);
+      clearTimeout(timer);
       timer = null;
       run = restored;
       point = null;

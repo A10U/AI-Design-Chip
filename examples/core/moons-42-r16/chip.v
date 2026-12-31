@@ -274,7 +274,7 @@ module silica_chip (
               neuron <= 0;
               // Rewind so that idle addresses stay inside the memories.
               if (last_layer) begin run <= 0; w_base <= 0; unit <= 0; end
-              else begin layer <= layer + 1'b1; gap <= 1; end
+              else begin layer <= layer + 1'b1; gap <= 1; pc <= 3'd7; end
             end
           end
         end

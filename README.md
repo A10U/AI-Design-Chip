@@ -2,19 +2,43 @@
 
 **[ลองใช้บนเว็บ · Live demo](https://a10u.github.io/AI-Design-Chip/)**
 
-- [English](https://a10u.github.io/AI-Design-Chip/?lang=en): Silica co-evolves a small language, its compiler, a simulated chip and small neural networks, entirely in your browser. Cycle and energy figures come from a simulated cost model, not real hardware.
-- [简体中文](https://a10u.github.io/AI-Design-Chip/?lang=zh)：Silica 在浏览器中让小型语言、编译器、模拟芯片和小型神经网络协同进化。周期与能耗来自模拟成本模型，并非真实硬件测量。
-- [日本語](https://a10u.github.io/AI-Design-Chip/?lang=ja)：Silica は小さな言語、コンパイラ、模擬チップ、小規模なニューラルネットをブラウザ内で共進化させます。サイクルとエネルギーは模擬コストモデルの値で、実機の測定値ではありません。
-- [한국어](https://a10u.github.io/AI-Design-Chip/?lang=ko): Silica는 작은 언어, 컴파일러, 시뮬레이션 칩, 작은 신경망을 브라우저 안에서 함께 진화시킵니다. 사이클과 에너지는 시뮬레이션 비용 모델의 값이며 실제 하드웨어 측정값이 아닙니다.
+- [English](https://a10u.github.io/AI-Design-Chip/?lang=en): Silica co-evolves a small language, its compiler, a simulated chip and small neural networks, entirely in your browser. Cycle and energy figures come from a simulated cost model, not real hardware. **Start here:** [draw a digit](https://a10u.github.io/AI-Design-Chip/apps/draw.html?lang=en) or [predict a penguin](https://a10u.github.io/AI-Design-Chip/apps/penguins.html?lang=en). To use your own table, press **Use my data** and paste it.
+- [简体中文](https://a10u.github.io/AI-Design-Chip/?lang=zh)：Silica 在浏览器中让小型语言、编译器、模拟芯片和小型神经网络协同进化。周期与能耗来自模拟成本模型，并非真实硬件测量。**从这里开始：**[手写一个数字](https://a10u.github.io/AI-Design-Chip/apps/draw.html?lang=zh)或[预测企鹅种类](https://a10u.github.io/AI-Design-Chip/apps/penguins.html?lang=zh)。使用自己的表格时，点击**使用我的数据**并粘贴即可。
+- [日本語](https://a10u.github.io/AI-Design-Chip/?lang=ja)：Silica は小さな言語、コンパイラ、模擬チップ、小規模なニューラルネットをブラウザ内で共進化させます。サイクルとエネルギーは模擬コストモデルの値で、実機の測定値ではありません。**まずはこちら：**[数字を描く](https://a10u.github.io/AI-Design-Chip/apps/draw.html?lang=ja)、[ペンギンの種類を予測する](https://a10u.github.io/AI-Design-Chip/apps/penguins.html?lang=ja)。自分の表を使うには**自分のデータを使う**を押して貼り付けます。
+- [한국어](https://a10u.github.io/AI-Design-Chip/?lang=ko): Silica는 작은 언어, 컴파일러, 시뮬레이션 칩, 작은 신경망을 브라우저 안에서 함께 진화시킵니다. 사이클과 에너지는 시뮬레이션 비용 모델의 값이며 실제 하드웨어 측정값이 아닙니다. **여기서 시작하세요:** [숫자 그리기](https://a10u.github.io/AI-Design-Chip/apps/draw.html?lang=ko), [펭귄 종류 예측](https://a10u.github.io/AI-Design-Chip/apps/penguins.html?lang=ko). 내 표를 쓰려면 **내 데이터 사용**을 누르고 붙여 넣으세요.
 - [ไทย](https://a10u.github.io/AI-Design-Chip/?lang=th): Silica วิวัฒนาการภาษา คอมไพเลอร์ ชิปจำลอง และโครงข่ายประสาทขนาดเล็กร่วมกันในเบราว์เซอร์ รอบและพลังงานมาจากแบบจำลองต้นทุน ไม่ใช่ค่าที่วัดจากฮาร์ดแวร์จริง
 
 หรือดาวน์โหลดแล้วเปิด [Silica.html](Silica.html) ด้วยเบราว์เซอร์ได้ทันที ไฟล์เดียวทำงานออฟไลน์ ข้อมูลไม่ออกจากเครื่อง แอปคำนวณการทดลองเริ่มต้นใหม่ทุกครั้งที่เปิด
+
+## เริ่มใช้งาน
+
+สองแอปนี้เปิดใช้ได้ทันที ไม่ต้องติดตั้งและไม่ต้องฝึกก่อน
+
+- [วาดตัวเลขให้ AI อ่าน](https://a10u.github.io/AI-Design-Chip/apps/draw.html) ใช้นิ้วหรือเมาส์วาดเลขหนึ่งตัว อ่านถูก 964 จาก 1,000 ภาพของผู้เขียน 14 คนที่ไม่ได้ใช้ฝึก
+- [ทายพันธุ์เพนกวิน](https://a10u.github.io/AI-Design-Chip/apps/penguins.html) ตัวอย่างแอปที่ได้จากตาราง กรอกค่าแล้วเห็นคำตอบทันที
+
+ทำแอปจากตารางของคุณเอง
+
+1. กด **ใช้ข้อมูลของฉัน** ในแท็บโครงข่าย AI แล้วเลือกไฟล์ CSV หรือคัดลอกตารางจาก Excel หรือ Google Sheets มาวาง มีบรรทัดชื่อเรื่องเหนือหัวตารางหรือแถวรวมท้ายตารางก็ได้
+2. เลือกคอลัมน์ที่ให้ AI ทาย เช่น ผ่านหรือไม่ผ่าน เอาติ๊กหน้ารหัสประจำตัวออกถ้ามี เพราะไม่ช่วยทายคนใหม่ แล้วกด **เริ่มทดลอง** ตารางไม่กี่ร้อยแถวใช้เวลาไม่กี่วินาที
+3. กรอกค่าใน **ลองใช้โมเดลนี้** เพื่อดูคำตอบ หรือกด **ทายทั้งไฟล์ CSV** เพื่อทายทุกแถวทีเดียว ไฟล์ที่ได้บอกด้วยว่าแถวไหนมีค่าที่ควรตรวจซ้ำ
+4. กด **บันทึกเป็นแอป** เพื่อได้ไฟล์ HTML ไฟล์เดียวที่เปิดได้โดยไม่ต้องต่อเน็ต หรือ **predict.js** สำหรับเรียกจากโค้ด
+
+ข้อจำกัดที่ควรรู้
+
+- คำตอบต้องเป็นกลุ่ม 2–10 แบบ ยังทายตัวเลขต่อเนื่องเช่นราคาไม่ได้ ให้จัดเป็นช่วงก่อน
+- ต้องมีอย่างน้อย 30 แถว และคำตอบละ 5 แถว ถ้ามีเกิน 3,000 แถวจะสุ่มใช้บางส่วน ถ้ามีไม่ถึงร้อยแถว ความแม่นยำที่แสดงอาจคลาดเคลื่อนมาก และเครื่องมือมาตรฐานอย่าง logistic regression แม่นกว่าเฉลี่ย 1–3 จุด
+- เปิดไฟล์ .xlsx ตรง ๆ ไม่ได้ ให้คัดลอกตารางมาวางหรือบันทึกเป็น CSV
+- ความมั่นใจที่แสดงปรับให้ระวังตัวแล้ว แต่ไม่ใช่การรับประกัน อย่าใช้ตัดสินเรื่องสุขภาพ การเงิน หรือเรื่องสำคัญโดยไม่มีคนตรวจ
+- ทดสอบกับ Chrome และเอนจินของ Safari บน Mac แล้ว ยังไม่ได้ลองบนโทรศัพท์จริง
+
+ดู [ความแม่นยำบนตารางจริง 7 ชุดและวิธีใช้จากบรรทัดคำสั่ง](meta/README.md#ตารางข้อมูลและตัวเลขที่วาด)
 
 ## โครงข่าย AI
 
 หน้าแรกให้ลองวิวัฒนาการสูตรประเมิน วิธีปรับน้ำหนัก และกฎการคัดเลือก รวมถึงวิธีที่กฎเหล่านี้แก้สำเนาตัวเอง พร้อมฝึกโครงข่ายประสาทและออกแบบภาษา คอมไพเลอร์ และชิป คลิกรหัสกฎเพื่อดูสิ่งที่เปลี่ยนจากรุ่นก่อน คลิกแผนที่เพื่อทำนายจุดใหม่ หรือกด **พัฒนาต่อ 8 รอบ** เลือกโจทย์ตัวเลขเขียนมือได้ใน **ทดลองใหม่** ดู [วิธีทดลองและผลเปรียบเทียบ](meta/README.md)
 
-ภาพตัวเลขมาจาก [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49) โดย E. Alpaydin และ C. Kaynak, UCI Machine Learning Repository, CC BY 4.0
+ภาพตัวเลขมาจาก [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49) โดย E. Alpaydin และ C. Kaynak, UCI Machine Learning Repository, CC BY 4.0 เส้นปากกาสำหรับโจทย์วาดตัวเลขมาจาก [Pen-Based Recognition of Handwritten Digits](https://doi.org/10.24432/C5MG6K) โดย E. Alpaydin และ F. Alimoglu, UCI Machine Learning Repository, CC BY 4.0 ตารางตัวอย่างมาจาก [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/) โดย A. M. Horst, A. P. Hill และ K. B. Gorman, CC0
 
 ## วิวัฒนาการร่วม
 
@@ -80,6 +104,7 @@
 ```sh
 node tests.js
 node tests-i18n.cjs
+node meta/table-test.cjs
 node experiment.js residual 42 balanced 96
 node experiment.js gate 7 speed 80
 node sweep.js
@@ -103,4 +128,4 @@ node check-rtl.mjs
 
 ## สัญญาอนุญาต
 
-โค้ดเผยแพร่ภายใต้ [MIT License](LICENSE) ข้อมูลภาพตัวเลขใน `meta/digits.js` และที่รวมอยู่ใน `Silica.html` เป็นของ E. Alpaydin และ C. Kaynak ใช้ภายใต้ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+โค้ดเผยแพร่ภายใต้ [MIT License](LICENSE) ข้อมูลภาพตัวเลขใน `meta/digits.js` เป็นของ E. Alpaydin และ C. Kaynak ข้อมูลเส้นปากกาใน `meta/pen.js` เป็นของ E. Alpaydin และ F. Alimoglu ทั้งสองชุดรวมอยู่ใน `Silica.html` ด้วย ใช้ภายใต้ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ตารางเพนกวินใน `meta/sample.js` เป็น CC0

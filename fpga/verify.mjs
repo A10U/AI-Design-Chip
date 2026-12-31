@@ -17,20 +17,21 @@ if (!dir) throw Error('Expected an experiment folder');
 const file = JSON.parse(fs.readFileSync(path.join(dir, 'experiment.json'), 'utf8')),
   { network: net, deployment } = file.core;
 const { source, ...spec } = generator.chip(file.core),
-  { lanes, inputs, outputs } = spec;
+  { lanes, inputs, outputs } = spec,
+  designed = file.core.genome.hardware.regs;
 const collect = (log) => ({
   stdout: (b) => b && log.push(Buffer.from(b)),
   stderr: (b) => b && log.push(Buffer.from(b)),
 });
 
-// Digits: every image of the 13 unseen writers. Points: the run's test split.
+// Digits: every image of the 13 unseen writers. Other data: the run's test split.
 const rows =
-  inputs === 64
+  file.config.dataset === 'digits'
     ? Array.from({ length: D.test.length / 65 }, (_, i) => {
         const v = Array.from(D.test.slice(i * 65, i * 65 + 65), (c) => c.charCodeAt(0) - 97);
         return { label: v.pop(), v: v.map((x) => x / 16) };
       })
-    : N.dataset(file.config.dataset, file.config.seed).test;
+    : N.dataset(file.config.dataset, file.config.seed, file.config.table).test;
 const count = rows.length;
 const padded = [...rows, ...rows.slice(0, (lanes - (count % lanes)) % lanes)];
 const stimulus = Int32Array.from(
@@ -80,6 +81,8 @@ const per256 = (n) => Math.round((n / samples) * 256);
 const report = {
   model: [inputs, ...file.core.genome.arch.widths, outputs].join(' -> '),
   lanes,
+  // Only shown when the chip has more registers than the evolved design.
+  ...(spec.registers > Math.max(1, designed) && { registers: { designed, built: spec.registers } }),
   samples: count,
   scoresMatched: samples * outputs,
   correct,

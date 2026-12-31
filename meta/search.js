@@ -207,8 +207,8 @@
       if (!Number.isInteger(config[name]) || config[name] < low || config[name] > high)
         throw Error('Invalid ' + name);
     }
-    const data = N.dataset(config.dataset, config.seed),
-      io = N.shape(config.dataset);
+    const data = N.dataset(config.dataset, config.seed, config.table),
+      io = N.shape(config.dataset, data);
     // Reuse deterministic fits for identical architecture/rate pairs. Every
     // candidate still consumes one slot, including duplicate designs.
     const fits = new Map(),
@@ -237,7 +237,8 @@
       const result = { g, net, validation, deployment, score };
       // Failing candidates never enter the population. Check the compiled kernels
       // against an independent dense implementation before accepting the cost.
-      if (audit(result, data.validation.slice(0, 6)).matches !== 6) throw Error('Kernel mismatch');
+      const probe = audit(result, data.validation.slice(0, 6));
+      if (probe.matches !== probe.total) throw Error('Kernel mismatch');
       results.set(id, result);
       return result;
     }

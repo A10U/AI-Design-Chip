@@ -1648,3 +1648,76 @@ textarea {
     flex-wrap: wrap;
   }
 }
+#tryModel {
+  margin-top: 16px;
+}
+#tableFields {
+  margin-top: 14px;
+}
+#tableFields .row {
+  flex-wrap: wrap;
+}
+#tableFields textarea {
+  margin-top: 10px;
+  font: 13px/1.5 var(--mono);
+}
+#tableFields textarea:placeholder-shown {
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+#tableUse {
+  font-size: 14px;
+  color: inherit;
+  margin-top: 16px;
+}
+#tableColumns {
+  display: grid;
+  gap: 2px;
+  max-height: 210px;
+  overflow: auto;
+  margin-top: 5px;
+  padding: 8px 12px;
+  border: 1px solid #d9dcec;
+  border-radius: 8px;
+}
+#tableColumns label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+#tableColumns input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--purple);
+}
+#tableColumns small {
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+#metaAdvanced {
+  margin-top: 16px;
+}
+#metaAdvanced summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--soft);
+}
+#metaAnswers {
+  margin: 0;
+}
+#metaAnswers td:first-child {
+  overflow-wrap: anywhere;
+}
+.mapArea:has(#metaAnswers:not([hidden])) {
+  overflow: auto;
+  background: white;
+}
+#metaAnswers tbody tr:last-child {
+  color: inherit;
+  font-weight: inherit;
+}

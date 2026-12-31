@@ -12,14 +12,14 @@
   },
   "fpga": {
     "device": "LFE5U-85F-6CABGA381",
-    "fmaxMHz": 48.91,
-    "imagesPerSecond": 80277,
+    "fmaxMHz": 48.27,
+    "imagesPerSecond": 79223,
     "used": {
       "DCCA": "1/56",
       "DP16KD": "6/208",
       "GND": "1/1",
       "MULT18X18D": "8/156",
-      "TRELLIS_COMB": "1335/83640",
+      "TRELLIS_COMB": "1339/83640",
       "TRELLIS_FF": "741/83640",
       "TRELLIS_IO": "53/365",
       "VCC": "1/1"

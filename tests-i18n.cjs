@@ -9,7 +9,8 @@ const html = fs
   .replace(/<!--[\s\S]*?-->/g, '')
   .replace(/&nbsp;/g, '\u00a0');
 for (const [, text] of html.matchAll(/>([^<]+)</g)) if (thai.test(text)) keys.add(normalize(text));
-for (const [, text] of html.matchAll(/(?:aria-label|title)="([^"]*)"/g)) if (thai.test(text)) keys.add(text);
+for (const [, text] of html.matchAll(/(?:aria-label|title|placeholder)="([^"]*)"/g))
+  if (thai.test(text)) keys.add(text);
 for (const file of [
   'app.js',
   'chip.js',
@@ -19,6 +20,8 @@ for (const file of [
   'evolution/panel.js',
   'meta/panel.js',
   'meta/network.js',
+  'meta/app.js',
+  'meta/import.js',
 ]) {
   let code = fs.readFileSync(file, 'utf8');
   // Templates can nest braces and calls, so walk them instead of using a regex.

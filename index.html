@@ -41,11 +41,24 @@
           <div class="subtitle" id="metaDesc"></div>
         </div>
         <div class="row tools">
-          <button id="metaSetup"><span data-icon="sliders"></span>ทดลองใหม่</button
+          <button id="metaOwn"><span data-icon="edit"></span>ใช้ข้อมูลของฉัน</button
+          ><button id="metaSetup"><span data-icon="sliders"></span>ทดลองใหม่</button
           ><button id="metaRun" class="primary"></button>
         </div>
       </section>
       <section class="panel summary" id="metaSummary"></section>
+      <section class="panel metaStrategy" id="tryPanel" hidden>
+        <div class="row">
+          <span data-icon="play"></span>
+          <h2>ลองใช้โมเดลนี้</h2>
+          <button class="small push" id="tryApp"><span data-icon="download"></span>บันทึกเป็นแอป</button>
+        </div>
+        <div id="tryModel"></div>
+        <p>แอปเป็นไฟล์ HTML ไฟล์เดียว เปิดได้โดยไม่ต้องต่อเน็ตและส่งต่อได้</p>
+        <p id="tryPrivacy">
+          ในแอปไม่มีแถวข้อมูลของคุณ แต่มีชื่อคอลัมน์ ตัวเลือก และค่าต่ำสุดกับสูงสุดของแต่ละคอลัมน์ ส่วนไฟล์ JSON เก็บตารางไว้ทั้งหมด
+        </p>
+      </section>
       <section class="netPair">
         <article class="panel">
           <div class="title row">
@@ -64,6 +77,17 @@
               height="490"
               aria-label="ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่"
             ></canvas>
+            <table id="metaAnswers" hidden>
+              <thead>
+                <tr>
+                  <th>คำตอบจริง</th>
+                  <th>จำนวนแถว</th>
+                  <th>ทายถูก</th>
+                  <th>มักทายผิดเป็น</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
           </div>
           <div class="netLegend row">
             <span class="planeOnly"><i></i>กลุ่ม 0</span><span class="planeOnly"><i></i>กลุ่ม 1</span
@@ -93,7 +117,9 @@
         <div id="coreTabs" role="group" aria-label="เลือกสูตรที่จะตรวจสอบ"></div>
         <div id="coreInfo" aria-live="polite"></div>
         <p id="coreVerdict"></p>
-        <p id="coreCaution" hidden>เวลาไม่มีผลต่อคะแนนที่สูตรนี้ให้โมเดลที่เลือก จึงอาจได้แบบที่ใช้รอบคำนวณสูง แม้ว่าคะแนนภายในจะดี</p>
+        <p id="coreCaution" hidden>
+          เวลาไม่มีผลต่อคะแนนที่สูตรนี้ให้โมเดลที่เลือก จึงอาจได้แบบที่ใช้รอบคำนวณสูง แม้ว่าคะแนนภายในจะดี
+        </p>
         <details id="coreDetails">
           <summary>ดูผลตัดสินทั้ง 4 สูตรและวิธีอ่านสมการ</summary>
           <div class="scroll">
@@ -285,6 +311,11 @@
             ความหนาเส้นในรูปสื่อถึงขนาดน้ำหนัก และสีของจุดแทนคำตอบจริง จุดที่ทำนายผิดมีวงแหวนสีเข้ม
           </p>
           <p>
+            ตารางของคุณแบ่งทุกคำตอบเป็นชุดฝึก 60% ชุดตรวจสอบ 20% และชุดทดสอบ 20% ค่าเฉลี่ย ช่วงค่า
+            และตัวเลือกคำนวณจากชุดฝึกเท่านั้น ถ้ามีเกิน 3,000 แถวจะสุ่มใช้บางส่วน ตัวเลขที่วาดบนจอฝึกจากเส้นปากกาของคน 30 คน
+            และทดสอบกับอีก 14 คน ข้อมูลโดย E. Alpaydin และ F. Alimoglu จาก UCI ใช้ภายใต้ CC BY 4.0
+          </p>
+          <p>
             ทั้งสี่วิธีเริ่มจาก 8 แบบเดียวกัน และแต่ละรอบเสนออีก 16 แบบ วิธีคงที่ใช้การแข่งพ่อแม่ 3 ตัว โอกาสผสม 35% และแก้ไขสองครั้ง
             รุ่นก่อนปรับได้ถึงกฎชั้นนอก รุ่นใหม่ปรับสูตรฝึกและเกณฑ์คัดเลือกได้ด้วย การฝึกที่มีสถาปัตยกรรม กฎฝึก
             และอัตราเรียนรู้เหมือนกันใช้ผลเดิมซ้ำได้ จำนวนช่องทดลองเท่ากันแต่เวลา CPU อาจต่างกัน
@@ -306,23 +337,49 @@
         </div>
         <label
           >โจทย์<select name="dataset">
+            <option value="table">ตารางข้อมูลของฉัน</option>
+            <option value="pen">ตัวเลขที่วาดบนจอ 0–9 · วาดให้ AI อ่านเองได้</option>
             <option value="moons">จันทร์เสี้ยว</option>
             <option value="rings">วงแหวน</option>
             <option value="xor">สลับสี่มุม · XOR</option>
             <option value="digits">ตัวเลขเขียนมือ 0–9 · ใช้เวลานานกว่า</option>
           </select></label
         >
-        <div class="fieldpair">
-          <label>จำนวนรอบ<input name="rounds" type="number" min="1" max="80" required /></label
-          ><label>จำนวน Epoch ต่อแบบ<input name="epochs" type="number" min="8" max="80" required /></label>
+        <div id="tableFields" hidden>
+          <div class="row">
+            <button type="button" id="tablePick">เลือกไฟล์ CSV</button
+            ><button type="button" id="tableSample" class="plain">ลองกับตัวอย่างนกเพนกวิน</button
+            ><input type="file" accept=".csv,.tsv,.txt" id="tableFile" hidden />
+          </div>
+          <textarea
+            id="tableText"
+            rows="4"
+            spellcheck="false"
+            aria-label="ตารางข้อมูลของฉัน"
+            placeholder="หรือคัดลอกตารางจาก Excel หรือ Google Sheets มาวางที่นี่ แถวแรกเป็นชื่อคอลัมน์"
+          ></textarea>
+          <div id="tableChoices" hidden>
+            <label>คอลัมน์ที่ให้ AI ทาย<select id="tableAnswer"></select></label>
+            <p id="tableUse">คอลัมน์ที่ใช้ทาย</p>
+            <div id="tableColumns" role="group" aria-labelledby="tableUse"></div>
+          </div>
+          <p id="tableNote" role="status"></p>
         </div>
-        <div class="fieldpair">
-          <label>งบพื้นที่ชิป<input name="budget" type="number" min="48" max="192" required /></label
-          ><label>Seed<input name="seed" type="number" min="0" max="4294967295" required /></label>
-        </div>
-        <small>เปลี่ยน Seed เพื่อสุ่มข้อมูลใหม่และเริ่มค้นหาใหม่ด้วยเงื่อนไขเดียวกันทั้งสองวิธี</small>
+        <details id="metaAdvanced" open>
+          <summary>ตั้งค่าการทดลอง</summary>
+          <div class="fieldpair">
+            <label>จำนวนรอบ<input name="rounds" type="number" min="1" max="80" required /></label
+            ><label>จำนวน Epoch ต่อแบบ<input name="epochs" type="number" min="8" max="80" required /></label>
+          </div>
+          <div class="fieldpair">
+            <label>งบพื้นที่ชิป<input name="budget" type="number" min="48" max="192" required /></label
+            ><label>Seed<input name="seed" type="number" min="0" max="4294967295" required /></label>
+          </div>
+          <small>เปลี่ยน Seed เพื่อสุ่มข้อมูลใหม่และเริ่มค้นหาใหม่ด้วยเงื่อนไขเดียวกันทั้งสองวิธี</small>
+        </details>
         <div class="actions row">
-          <button id="metaDefault" type="button">คืนค่าเริ่มต้น</button><button class="primary">เริ่มทดลอง</button>
+          <button id="metaDefault" type="button">คืนค่าเริ่มต้น</button
+          ><button id="metaStart" class="primary">เริ่มทดลอง</button>
         </div>
       </form>
     </dialog>
@@ -786,11 +843,16 @@
     <script src="evolution/transfer.js"></script>
     <script src="evolution/panel.js"></script>
     <script src="meta/digits.js"></script>
+    <script src="meta/pen.js"></script>
+    <script src="meta/table.js"></script>
     <script src="meta/network.js"></script>
+    <script src="meta/app.js"></script>
     <script src="meta/rules.js"></script>
     <script src="meta/core.js"></script>
     <script src="meta/search.js"></script>
     <script src="meta/artifacts.js"></script>
+    <script src="meta/sample.js"></script>
+    <script src="meta/import.js"></script>
     <script src="meta/panel.js"></script>
   </body>
 </html>

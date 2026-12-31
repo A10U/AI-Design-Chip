@@ -2,7 +2,10 @@
 // integer dot products; the scale is carried through ReLU without division.
 (function (root) {
   'use strict';
-  const digits = typeof module !== 'undefined' ? require('./digits') : root.SilicaDigits;
+  const node = typeof module !== 'undefined';
+  const digits = node ? require('./digits') : root.SilicaDigits;
+  const pen = node ? require('./pen') : root.SilicaPen;
+  const tables = node ? require('./table') : root.SilicaTable;
   const weightScale = 16;
   function random(seed) {
     let s = seed >>> 0;
@@ -13,7 +16,14 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  const datasets = { moons: 'จันทร์เสี้ยว', rings: 'วงแหวน', xor: 'สลับสี่มุม', digits: 'ตัวเลขเขียนมือ' };
+  const datasets = {
+    moons: 'จันทร์เสี้ยว',
+    rings: 'วงแหวน',
+    xor: 'สลับสี่มุม',
+    digits: 'ตัวเลขเขียนมือ',
+    pen: 'ตัวเลขที่วาดบนจอ',
+    table: 'ตารางข้อมูลของฉัน',
+  };
   const planar = ['moons', 'rings', 'xor'];
   const plane = {
     inputs: 2,
@@ -31,7 +41,18 @@
     sizes: [8, 16, 24, 32],
     start: [[8], [16], [24], [32], [8, 8], [16, 8], [16, 16], [24, 16]],
   };
-  const shape = (name) => (name === 'digits' ? image : plane);
+  // Scaled table inputs stay within 4 x 64 = 256, like the planar tasks.
+  const tabular = {
+    inputScale: 64,
+    sizes: [4, 6, 8, 16, 24],
+    start: [[4], [8], [16], [24], [4, 4], [8, 8], [16, 8], [16, 16]],
+  };
+  const shape = (name, data) =>
+    name === 'table'
+      ? { ...tabular, inputs: data.size, outputs: data.outputs }
+      : name === 'digits' || name === 'pen'
+        ? image
+        : plane;
   function images(text, n, r) {
     const rows = Array.from({ length: text.length / 65 }, (_, i) => i);
     for (let i = 0; i < n; i++) {
@@ -43,14 +64,17 @@
       return { label: v.pop(), v: v.map((x) => x / 16) };
     });
   }
-  function dataset(name, seed) {
+  function dataset(name, seed, table) {
     if (!Object.hasOwn(datasets, name)) throw Error('Unknown data');
     const r = random(seed ^ 0x347ab64),
       used = new Set(),
       { inputScale } = plane;
-    if (name === 'digits') {
-      const seen = images(digits.train, 960, r);
-      return { train: seen.slice(0, 640), validation: seen.slice(640), test: images(digits.test, 512, r) };
+    if (name === 'table') return tables.split(table, r);
+    const source = { digits: [digits, 640], pen: [pen, 1280] }[name];
+    if (source) {
+      const [{ train, test }, n] = source,
+        seen = images(train, n + 320, r);
+      return { train: seen.slice(0, n), validation: seen.slice(n), test: images(test, 512, r) };
     }
     const noise = () => 0.095 * Math.sqrt(-2 * Math.log(Math.max(r(), 1e-8))) * Math.cos(2 * Math.PI * r());
     function split(n) {
@@ -185,7 +209,7 @@
             sum[pos++] += d;
           }
         }
-        if ((n + 1) % 16 === 0) {
+        if ((n + 1) % 16 === 0 || n + 1 === order.length) {
           tick++;
           const c1 = 1 - Math.pow(0.9, tick),
             c2 = 1 - Math.pow(0.999, tick);
@@ -288,6 +312,6 @@
     read,
     evaluate,
   };
-  if (typeof module !== 'undefined') module.exports = api;
+  if (node) module.exports = api;
   else root.SilicaNet = api;
 })(globalThis);

@@ -33,9 +33,9 @@ function allocate(code) {
 }
 function chip(model) {
   const { network: net, deployment, genome } = model,
-    { lanes, regs } = genome.hardware,
+    { lanes } = genome.hardware,
     ops = deployment.spec.ops;
-  const limit = net.weights[0][0].w.length === 64 ? 16 : 256,
+  const limit = net.inputScale === 16 ? 16 : 256,
     inputBits = bits(limit + 1) + 1;
   const inputs = net.weights[0][0].w.length,
     outputs = net.weights.at(-1).length;
@@ -64,9 +64,9 @@ function chip(model) {
   const depth = base,
     weights = net.weights.flat().flatMap((row) => row.w),
     biases = net.weights.flat().map((row) => row.bias);
+  // The cost model moves values to memory when a design has too few registers.
+  // This chip has no path for that, so it gets as many as its programs need.
   const registers = 1 + Math.max(...rom.map((c) => Math.max(c.dest, ...c.args.filter(Number.isInteger))));
-  if (registers > Math.max(1, regs))
-    throw Error('Program needs ' + registers + ' registers, chip has ' + regs);
   if (weights.some((w) => w < -128 || w > 127)) throw Error('Weight exceeds 8 bits');
   if (biases.some((b) => Math.abs(b) >= 2 ** 31)) throw Error('Bias exceeds 32 bits');
   const used = [...new Set(rom.map((c) => c.name))],
@@ -205,7 +205,7 @@ ${routes.map((r, i) => (r.length ? `  reg [${selBits[i] - 1}:0] ex_s${i};` : '')
               neuron <= 0;
               // Rewind so that idle addresses stay inside the memories.
               if (last_layer) begin run <= 0; w_base <= 0; unit <= 0; end
-              else begin layer <= layer + 1'b1; gap <= 1; end
+              else begin layer <= layer + 1'b1; gap <= 1; pc <= ${lit(W.pc, rom.length)}; end
             end
           end
         end
