@@ -12,8 +12,7 @@
     clone = (x) => JSON.parse(key(x)),
     pick = (a, r) => a[Math.floor(r() * a.length)];
   const defaults = { dataset: 'moons', seed: 42, rounds: 16, epochs: 32, budget: 96 };
-  const sizes = [3, 4, 5, 6, 8, 10],
-    rates = [0.012, 0.025, 0.045];
+  const rates = [0.012, 0.025, 0.045];
   const actions = ['width', 'depth', 'rate', 'hardware', 'compiler', 'fuse', 'language'];
   const constant = {
     selection: 'tournament',
@@ -34,15 +33,18 @@
     }
     return { tree: hidden ? ['relu', tree] : tree, inputs };
   }
+  // Registers have 8-bit addresses. A wide neuron is therefore a running sum
+  // over 8 inputs at a time; only the last call may apply ReLU.
+  const chunk = 8,
+    wide = (n) => n > 10;
   // Kernel per layer. A single program is reused for each output neuron with
   // different parameters. Account for every invocation in the cost estimate.
-  function deploy(g) {
+  function deploy(g, io) {
     const spec = J.specFor(g),
       compiler = factory(spec),
-      widths = [2, ...g.arch.widths, 1];
+      widths = [io.inputs, ...g.arch.widths, io.outputs];
     const cost = { cycles: 0, energy: 0, bytes: 0, chars: 0, instructions: 0, area: E.area(g.hardware) };
-    const kernels = widths.slice(1).map((outputs, i) => {
-      const task = neuron(widths[i], i < widths.length - 2);
+    function kernel(task, outputs) {
       const source = compiler.printProgram(task.tree);
       const program = B.translate(compiler, source, task.inputs, spec.ops);
       const estimate = E.estimate(g.hardware, program);
@@ -52,33 +54,51 @@
       cost.bytes += program.bytes.length;
       cost.chars += source.length;
       return { inputs: task.inputs, source, program, outputs };
+    }
+    const kernels = widths.slice(1).flatMap((outputs, i) => {
+      const n = widths[i],
+        hidden = i < widths.length - 2;
+      if (!wide(n)) return [kernel(neuron(n, hidden), outputs)];
+      if (n % chunk) throw Error('Wide layers need multiples of 8 inputs');
+      return [
+        { ...kernel(neuron(chunk, false), outputs * (n / chunk - 1)), part: true },
+        kernel(neuron(chunk, hidden), outputs),
+      ];
     });
     return { spec, kernels, cost };
   }
-  function execute(net, deploy, x, y) {
-    let a = [Math.round(x * net.inputScale), Math.round(y * net.inputScale)];
-    for (let l = 0; l < net.weights.length; l++) {
-      const kernel = deploy.kernels[l],
-        b = [];
-      for (const row of net.weights[l]) {
-        const args = { b: row.bias };
-        for (let i = 0; i < a.length; i++) {
-          args['x' + i] = a[i];
-          args['w' + i] = row.w[i];
+  function execute(net, deploy, v) {
+    let a = v.map((x) => Math.round(x * net.inputScale)),
+      next = 0;
+    for (const layer of net.weights) {
+      const part = wide(a.length) ? deploy.kernels[next++] : null,
+        last = deploy.kernels[next++],
+        step = part ? chunk : a.length;
+      a = layer.map((row) => {
+        let sum = row.bias;
+        for (let from = 0; from < a.length; from += step) {
+          const args = { b: sum },
+            kernel = from + step < a.length ? part : last;
+          for (let i = 0; i < step; i++) {
+            args['x' + i] = a[from + i];
+            args['w' + i] = row.w[from + i];
+          }
+          sum = E.execute(kernel, kernel.program, args);
         }
-        b.push(E.execute(kernel, kernel.program, args));
-      }
-      a = b;
+        return sum;
+      });
     }
-    return a[0];
+    return a;
   }
   function audit(result, points) {
     let matches = 0,
       correct = 0;
     for (const p of points) {
-      const z = execute(result.net, result.deployment, p.x, p.y);
-      matches += Number(z === N.logit(result.net, p.x, p.y));
-      correct += Number(Number(z >= 0) === p.label);
+      const v = N.vector(p),
+        out = execute(result.net, result.deployment, v),
+        expected = N.forward(result.net, v);
+      matches += Number(out.every((z, i) => z === expected[i]));
+      correct += Number(N.classify(out) === p.label);
     }
     return { matches, correct, total: points.length, accuracy: correct / points.length };
   }
@@ -93,7 +113,7 @@
     ['add', mul, ['add', cut, cut]],
     ['add', cut, ['add', cut, cut]],
   ];
-  function edit(g, a, r) {
+  function edit(g, a, r, sizes) {
     const w = g.arch.widths,
       j = Math.floor(r() * w.length);
     const other = (xs, x) =>
@@ -154,7 +174,7 @@
     }
     return best;
   }
-  function propose(pool, p, r, budget) {
+  function propose(pool, p, r, budget, sizes) {
     const a = parent(pool, p, r),
       g = clone(a.g);
     if (r() < p.cross) {
@@ -162,7 +182,7 @@
         layer = pick(['arch', 'hardware', 'compiler', 'language'], r);
       g[layer] = clone(b.g[layer]);
     }
-    for (let i = 0; i < p.steps; i++) edit(g, pick(p.edits, r), r);
+    for (let i = 0; i < p.steps; i++) edit(g, pick(p.edits, r), r, sizes);
     // Repair over-budget designs deterministically for both methods.
     const h = g.hardware;
     while (E.area(h) > budget) {
@@ -187,7 +207,8 @@
       if (!Number.isInteger(config[name]) || config[name] < low || config[name] > high)
         throw Error('Invalid ' + name);
     }
-    const data = N.dataset(config.dataset, config.seed);
+    const data = N.dataset(config.dataset, config.seed),
+      io = N.shape(config.dataset);
     // Reuse deterministic fits for identical architecture/rate pairs. Every
     // candidate still consumes one slot, including duplicate designs.
     const fits = new Map(),
@@ -197,11 +218,11 @@
       if (results.has(id)) return results.get(id);
       const model = key(g.arch);
       if (!fits.has(model)) {
-        const net = N.train(g.arch, data.train, config.seed, config.epochs);
+        const net = N.train(g.arch, data.train, config.seed, config.epochs, io);
         fits.set(model, { net, validation: N.evaluate(net, data.validation) });
       }
       const { net, validation } = fits.get(model);
-      const deployment = deploy(g),
+      const deployment = deploy(g, io),
         c = deployment.cost;
       const score =
         validation.loss +
@@ -221,7 +242,7 @@
       return result;
     }
     const compare = (a, b) => a.score - b.score;
-    const initial = [[3], [4], [6], [8], [4, 4], [6, 4], [4, 6], [6, 6]].map((widths) =>
+    const initial = io.start.map((widths) =>
       evaluate({
         arch: { widths, rate: 0.025 },
         hardware: {
@@ -287,7 +308,7 @@
           const scores = [];
           for (let k = 0; k < children; k++) {
             const stream = streamFor(round, i, k);
-            const result = evaluate(propose(pool, p, stream, config.budget));
+            const result = evaluate(propose(pool, p, stream, config.budget, io.sizes));
             offspring.push(result);
             scores.push(result.score);
           }
@@ -330,7 +351,7 @@
         // external comparison score cached on the original model.
         const pool = s.engine.rank(c, s.pool).map((t) => ({ g: s.pool[t.i].g, score: t.value }));
         return Array.from({ length: children }, (_, k) => {
-          const g = propose(pool, s.strategies[i], streamFor(round, i, k), config.budget);
+          const g = propose(pool, s.strategies[i], streamFor(round, i, k), config.budget, io.sizes);
           if (c.update === 'adam') delete g.arch.update;
           else g.arch.update = c.update;
           return evaluate(g);

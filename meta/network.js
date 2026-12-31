@@ -1,9 +1,9 @@
-// Binary classifiers. Training uses floating point on the host. Deployment uses
+// Small classifiers. Training uses floating point on the host. Deployment uses
 // integer dot products; the scale is carried through ReLU without division.
 (function (root) {
   'use strict';
-  const inputScale = 128,
-    weightScale = 16;
+  const digits = typeof module !== 'undefined' ? require('./digits') : root.SilicaDigits;
+  const weightScale = 16;
   function random(seed) {
     let s = seed >>> 0;
     return () => {
@@ -13,11 +13,45 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  const datasets = { moons: 'จันทร์เสี้ยว', rings: 'วงแหวน', xor: 'สลับสี่มุม' };
+  const datasets = { moons: 'จันทร์เสี้ยว', rings: 'วงแหวน', xor: 'สลับสี่มุม', digits: 'ตัวเลขเขียนมือ' };
+  const planar = ['moons', 'rings', 'xor'];
+  const plane = {
+    inputs: 2,
+    outputs: 1,
+    inputScale: 128,
+    sizes: [3, 4, 5, 6, 8, 10],
+    start: [[3], [4], [6], [8], [4, 4], [6, 4], [4, 6], [6, 6]],
+  };
+  // Pixels are 0-16, so a scale of 16 keeps them exact. Widths are multiples
+  // of the 8-input chunk used by the deployed kernels.
+  const image = {
+    inputs: 64,
+    outputs: 10,
+    inputScale: 16,
+    sizes: [8, 16, 24, 32],
+    start: [[8], [16], [24], [32], [8, 8], [16, 8], [16, 16], [24, 16]],
+  };
+  const shape = (name) => (name === 'digits' ? image : plane);
+  function images(text, n, r) {
+    const rows = Array.from({ length: text.length / 65 }, (_, i) => i);
+    for (let i = 0; i < n; i++) {
+      const j = i + Math.floor(r() * (rows.length - i));
+      [rows[i], rows[j]] = [rows[j], rows[i]];
+    }
+    return rows.slice(0, n).map((row) => {
+      const v = Array.from(text.slice(row * 65, row * 65 + 65), (c) => c.charCodeAt(0) - 97);
+      return { label: v.pop(), v: v.map((x) => x / 16) };
+    });
+  }
   function dataset(name, seed) {
     if (!Object.hasOwn(datasets, name)) throw Error('Unknown data');
     const r = random(seed ^ 0x347ab64),
-      used = new Set();
+      used = new Set(),
+      { inputScale } = plane;
+    if (name === 'digits') {
+      const seen = images(digits.train, 960, r);
+      return { train: seen.slice(0, 640), validation: seen.slice(640), test: images(digits.test, 512, r) };
+    }
     const noise = () => 0.095 * Math.sqrt(-2 * Math.log(Math.max(r(), 1e-8))) * Math.cos(2 * Math.PI * r());
     function split(n) {
       const points = [];
@@ -50,8 +84,8 @@
     }
     return { train: split(128), validation: split(96), test: split(256) };
   }
-  function paramCount(widths) {
-    return [...widths, 1].reduce((total, n, i) => total + n * (1 + (i ? widths[i - 1] : 2)), 0);
+  function paramCount(widths, { inputs, outputs } = plane) {
+    return [...widths, outputs].reduce((total, n, i) => total + n * (1 + (i ? widths[i - 1] : inputs)), 0);
   }
   // Compile a bounded update expression once per fit. Leaves read only
   // the current gradient and corrected moments, never validation targets.
@@ -78,17 +112,18 @@
       op = ops[t[0]];
     return (d, m, v) => op(l(d, m, v), r(d, m, v));
   }
-  function train(arch, rows, seed, epochs) {
+  function train(arch, rows, seed, epochs, io = plane) {
     const update = arch.update && arch.update !== 'adam' ? compileUpdate(arch.update) : null;
-    const { widths, rate } = arch;
-    const sizes = [2, ...widths, 1],
+    const { widths, rate } = arch,
+      { inputScale } = io;
+    const sizes = [io.inputs, ...widths, io.outputs],
       layers = sizes.length - 1;
     const rng = random(seed ^ 0x5ed7b3),
       shuffle = random(seed ^ 0xbaf224);
     const values = sizes.map((n) => new Float64Array(n)),
       grad = sizes.map((n) => new Float64Array(n));
     const offsets = [],
-      count = paramCount(widths),
+      count = paramCount(widths, io),
       params = new Float64Array(count);
     const sum = new Float64Array(count),
       m = new Float64Array(count),
@@ -111,9 +146,9 @@
       }
       let loss = 0;
       for (let n = 0; n < order.length; n++) {
-        const { x, y, label } = rows[order[n]];
-        values[0][0] = x;
-        values[0][1] = y;
+        const row = rows[order[n]],
+          { label } = row;
+        values[0].set(vector(row));
         for (let l = 0; l < layers; l++) {
           const a = values[l],
             b = values[l + 1];
@@ -126,8 +161,14 @@
           }
         }
         const z = values[layers][0];
-        loss += Math.max(z, 0) - z * label + Math.log1p(Math.exp(-Math.abs(z)));
-        grad[layers][0] = 1 / (1 + Math.exp(-z)) - label;
+        if (io.outputs === 1) {
+          loss += Math.max(z, 0) - z * label + Math.log1p(Math.exp(-Math.abs(z)));
+          grad[layers][0] = 1 / (1 + Math.exp(-z)) - label;
+        } else {
+          const p = softmax(values[layers]);
+          loss -= Math.log(Math.max(p[label], 1e-300));
+          for (let j = 0; j < p.length; j++) grad[layers][j] = p[j] - Number(j === label);
+        }
         for (let l = layers - 1; l >= 0; l--) {
           const a = values[l],
             b = values[l + 1],
@@ -180,8 +221,8 @@
       scale: inputScale * weightScale ** layers,
     };
   }
-  function logit(net, x, y) {
-    let a = [Math.round(x * net.inputScale), Math.round(y * net.inputScale)];
+  function forward(net, v) {
+    let a = v.map((x) => Math.round(x * net.inputScale));
     for (let l = 0; l < net.weights.length; l++) {
       const b = [];
       for (const { w, bias } of net.weights[l]) {
@@ -191,20 +232,62 @@
       }
       a = b;
     }
-    return a[0];
+    return a;
+  }
+  const vector = (row) => row.v || [row.x, row.y];
+  const logit = (net, x, y) => forward(net, [x, y])[0];
+  function softmax(z) {
+    const top = Math.max(...z),
+      e = Array.from(z, (x) => Math.exp(x - top)),
+      total = e.reduce((a, b) => a + b, 0);
+    return e.map((x) => x / total);
+  }
+  // One output is a two-class logit; several outputs are one score per class.
+  const classify = (out) => (out.length === 1 ? Number(out[0] >= 0) : out.indexOf(Math.max(...out)));
+  function read(net, row) {
+    const out = forward(net, vector(row)),
+      { label } = row,
+      z = out[0] / net.scale;
+    if (!out.every(Number.isFinite)) throw Error('Invalid activation');
+    if (out.length === 1)
+      return {
+        label: classify(out),
+        loss: Math.max(0, z) - label * z + Math.log1p(Math.exp(-Math.abs(z))),
+        brier: (1 / (1 + Math.exp(-z)) - label) ** 2,
+      };
+    const p = softmax(out.map((x) => x / net.scale));
+    return {
+      label: classify(out),
+      loss: -Math.log(Math.max(p[label], 1e-300)),
+      brier: p.reduce((sum, x, j) => sum + (x - Number(j === label)) ** 2, 0) / 2,
+    };
   }
   function evaluate(net, points) {
     let loss = 0,
       correct = 0;
-    for (const { x, y, label } of points) {
-      const z = logit(net, x, y) / net.scale;
-      if (!Number.isFinite(z)) throw Error('Invalid activation');
-      correct += Number(Number(z >= 0) === label);
-      loss += Math.max(0, z) - label * z + Math.log1p(Math.exp(-Math.abs(z)));
+    for (const row of points) {
+      const out = read(net, row);
+      correct += Number(out.label === row.label);
+      loss += out.loss;
     }
     return { correct, total: points.length, accuracy: correct / points.length, loss: loss / points.length };
   }
-  const api = { random, datasets, dataset, paramCount, compileUpdate, train, logit, evaluate };
+  const api = {
+    random,
+    datasets,
+    planar,
+    shape,
+    dataset,
+    paramCount,
+    compileUpdate,
+    train,
+    vector,
+    forward,
+    logit,
+    classify,
+    read,
+    evaluate,
+  };
   if (typeof module !== 'undefined') module.exports = api;
   else root.SilicaNet = api;
 })(globalThis);

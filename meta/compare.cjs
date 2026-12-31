@@ -5,7 +5,7 @@ const report = [
   'task,seed,proposals_per_arm,adaptive_cost,fixed_cost,adaptive_correct,fixed_correct,test_size,adaptive_cycles,fixed_cycles,adaptive_energy,fixed_energy,adaptive_parameters,fixed_parameters,adaptive_topology,fixed_topology,model_fits,unique_designs',
 ];
 const summary = {};
-for (const dataset of Object.keys(N.datasets)) {
+for (const dataset of N.planar) {
   const stat = {
     validationWins: 0,
     validationTies: 0,

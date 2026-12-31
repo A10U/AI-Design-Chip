@@ -41,7 +41,7 @@ for (const [i, k] of h.adaptive.best.deployment.kernels.entries()) {
     ...fs.readFileSync(file + '.bin'),
   ]);
 }
-for (const dataset of Object.keys(N.datasets))
+for (const dataset of N.planar)
   for (const budget of [48, 96, 192]) {
     const run = M.create({ dataset, seed: 97, budget, rounds: 8, epochs: 16 });
     const { train, validation, test } = run.data;

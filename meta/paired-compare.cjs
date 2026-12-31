@@ -1,19 +1,32 @@
-// Fresh seeds only: 0-29 suggested the time rule, so they cannot also judge it.
-// usage: node meta/time-compare.cjs [firstSeed lastSeed]
+// Paired runs over many seeds, split across worker threads.
+// usage: node meta/paired-compare.cjs time|digits [firstSeed lastSeed]
 const fs = require('node:fs');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const N = require('./network'),
   M = require('./search'),
   C = require('./core');
-const methods = ['core', 'free', 'outer'];
+const plans = {
+  // Fresh seeds only: 0-29 suggested the time rule, so they cannot also judge it.
+  time: { datasets: N.planar, seeds: [30, 129], epochs: 32, methods: ['core', 'free', 'outer'] },
+  digits: {
+    datasets: ['digits'],
+    seeds: [0, 59],
+    epochs: 16,
+    methods: ['core', 'outer', 'adaptive', 'fixed', 'start'],
+  },
+};
+const name = isMainThread ? process.argv[2] : workerData.name;
+if (!Object.hasOwn(plans, name)) throw Error('Choose time or digits');
+const { datasets, seeds, epochs, methods } = plans[name],
+  control = methods.includes('free');
 const metrics = ['score', 'correct', 'cycles', 'energy'];
 function run({ dataset, seed }) {
-  const s = M.create({ dataset, seed }, { coreControl: true }),
-    h = s.finish();
+  const s = M.create({ dataset, seed, epochs }, { coreControl: control }),
+    h = { ...s.finish(), start: s.history[0].core };
   const row = { dataset, seed };
   for (const x of s.history.slice(1))
     for (const t of x.core.criteria.trials) if (!C.timed(t.program.cost)) throw Error('Time rule broken');
-  row.freeIgnoresTime = Number(!C.timed(h.free.criteria.trials[0].program.cost));
+  if (control) row.freeIgnoresTime = Number(!C.timed(h.free.criteria.trials[0].program.cost));
   for (const k of methods) {
     const b = h[k].best,
       a = M.audit(b, s.data.test);
@@ -61,7 +74,7 @@ function summarize(rows) {
     ]),
   );
   const against = {};
-  for (const other of ['free', 'outer']) {
+  for (const other of methods.slice(1)) {
     against[other] = {};
     for (const m of metrics) {
       const d = rows.map((r) => (r['core_' + m] - r[other + '_' + m]) * (m === 'correct' ? -1 : 1));
@@ -72,15 +85,15 @@ function summarize(rows) {
   }
   return {
     runs: rows.length,
-    freeIgnoresTime: rows.reduce((a, r) => a + r.freeIgnoresTime, 0),
+    ...(control ? { freeIgnoresTime: rows.reduce((a, r) => a + r.freeIgnoresTime, 0) } : {}),
     methods: stats,
     against,
   };
 }
 async function main() {
-  const [first, last] = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [30, 129];
+  const [first, last] = process.argv.length > 3 ? process.argv.slice(3).map(Number) : seeds;
   if (![first, last].every(Number.isInteger) || first < 0 || last < first) throw Error('Invalid seed range');
-  const jobs = Object.keys(N.datasets).flatMap((dataset) =>
+  const jobs = datasets.flatMap((dataset) =>
     Array.from({ length: last - first + 1 }, (_, i) => ({ dataset, seed: first + i })),
   );
   const workers = Math.min(6, jobs.length);
@@ -89,7 +102,9 @@ async function main() {
       { length: workers },
       (_, w) =>
         new Promise((resolve, reject) =>
-          new Worker(__filename, { workerData: jobs.filter((_, i) => i % workers === w) })
+          new Worker(__filename, {
+            workerData: { name, jobs: jobs.filter((_, i) => i % workers === w) },
+          })
             .on('message', resolve)
             .on('error', reject),
         ),
@@ -97,13 +112,14 @@ async function main() {
   );
   const rows = jobs.map((_, i) => parts[i % workers][Math.floor(i / workers)]);
   const summary = { all: summarize(rows) };
-  for (const d of Object.keys(N.datasets)) summary[d] = summarize(rows.filter((r) => r.dataset === d));
+  if (datasets.length > 1)
+    for (const d of datasets) summary[d] = summarize(rows.filter((r) => r.dataset === d));
   fs.writeFileSync(
-    'examples/core/time-comparison.csv',
+    'examples/core/' + name + '-comparison.csv',
     [Object.keys(rows[0]), ...rows.map(Object.values)].map((x) => x.join(',')).join('\n') + '\n',
   );
-  fs.writeFileSync('examples/core/time-summary.json', JSON.stringify(summary, null, 2) + '\n');
+  fs.writeFileSync('examples/core/' + name + '-summary.json', JSON.stringify(summary, null, 2) + '\n');
   console.log(JSON.stringify(summary, null, 1));
 }
 if (isMainThread) main();
-else parentPort.postMessage(workerData.map(run));
+else parentPort.postMessage(workerData.jobs.map(run));

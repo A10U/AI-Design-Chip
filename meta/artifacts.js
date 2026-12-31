@@ -116,13 +116,19 @@
   }
   function modelJS(result) {
     const { inputScale, weightScale, scale, weights } = result.net;
+    const image = weights[0][0].w.length === 64;
     return (
-      '// Silica · two-feature binary classifier, domain [-2, 2] per feature\n' +
+      (image
+        ? '// Silica · handwritten digit classifier, 64 pixels row by row, each 0 to 16\n'
+        : '// Silica · two-feature binary classifier, domain [-2, 2] per feature\n') +
       'const model = ' +
-      JSON.stringify({ inputScale, weightScale, scale, weights }, null, 2) +
+      JSON.stringify({ inputScale, weightScale, scale, weights }, null, image ? 0 : 2) +
       ';\n' +
-      N.logit.toString() +
-      "\nfunction predict(x,y){\n  if (![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=2)) throw Error('Expected two numbers in [-2, 2]');\n  const score = logit(model,x,y)/model.scale;\n  return {label:Number(score>=0), score, probability:1/(1+Math.exp(-score))};\n}\nif(typeof module!=='undefined') module.exports={model,predict};\n"
+      N.forward.toString() +
+      (image
+        ? "\nfunction predict(pixels){\n  if (!Array.isArray(pixels)||pixels.length!==64||!pixels.every(n=>Number.isInteger(n)&&n>=0&&n<=16)) throw Error('Expected 64 integers from 0 to 16');\n  const scores = forward(model,pixels.map(n=>n/16)).map(n=>n/model.scale);\n  return {label:scores.indexOf(Math.max(...scores)), scores};\n}"
+        : "\nfunction predict(x,y){\n  if (![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=2)) throw Error('Expected two numbers in [-2, 2]');\n  const score = forward(model,[x,y])[0]/model.scale;\n  return {label:Number(score>=0), score, probability:1/(1+Math.exp(-score))};\n}") +
+      "\nif(typeof module!=='undefined') module.exports={model,predict};\n"
     );
   }
   const api = { checkpoint, resume, modelJS };

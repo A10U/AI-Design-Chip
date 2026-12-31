@@ -49,7 +49,7 @@
         <article class="panel">
           <div class="title row">
             <span data-icon="chart"></span>
-            <h2>ขอบเขตการจำแนก</h2>
+            <h2 id="metaMapTitle">ขอบเขตการจำแนก</h2>
             <select id="metaSplit" class="push" aria-label="ข้อมูลที่แสดง">
               <option value="test">ชุดทดสอบ</option>
               <option value="validation">ชุดตรวจสอบ</option>
@@ -65,7 +65,7 @@
             ></canvas>
           </div>
           <div class="netLegend row">
-            <span><i></i>กลุ่ม 0</span><span><i></i>กลุ่ม 1</span
+            <span class="planeOnly"><i></i>กลุ่ม 0</span><span class="planeOnly"><i></i>กลุ่ม 1</span
             ><span id="metaPoint" class="push" aria-live="polite"></span>
           </div>
         </article>
@@ -264,7 +264,7 @@
               <tr>
                 <th>ชั้น</th>
                 <th>สูตร NumLang</th>
-                <th>นิวรอน</th>
+                <th>ครั้งต่อหนึ่งข้อมูล</th>
                 <th>ไบต์ต่อโปรแกรม</th>
               </tr>
             </thead>
@@ -304,10 +304,11 @@
           <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
         </div>
         <label
-          >โจทย์จำแนกจุด<select name="dataset">
+          >โจทย์<select name="dataset">
             <option value="moons">จันทร์เสี้ยว</option>
             <option value="rings">วงแหวน</option>
             <option value="xor">สลับสี่มุม · XOR</option>
+            <option value="digits">ตัวเลขเขียนมือ 0–9 · ใช้เวลานานกว่า</option>
           </select></label
         >
         <div class="fieldpair">
@@ -318,7 +319,7 @@
           <label>งบพื้นที่ชิป<input name="budget" type="number" min="48" max="192" required /></label
           ><label>Seed<input name="seed" type="number" min="0" max="4294967295" required /></label>
         </div>
-        <small>เปลี่ยน Seed เพื่อสุ่มจุดใหม่และเริ่มค้นหาใหม่ด้วยเงื่อนไขเดียวกันทั้งสองวิธี</small>
+        <small>เปลี่ยน Seed เพื่อสุ่มข้อมูลใหม่และเริ่มค้นหาใหม่ด้วยเงื่อนไขเดียวกันทั้งสองวิธี</small>
         <div class="actions row">
           <button id="metaDefault" type="button">คืนค่าเริ่มต้น</button><button class="primary">เริ่มทดลอง</button>
         </div>
@@ -782,6 +783,7 @@
     <script src="evolution/search.js"></script>
     <script src="evolution/transfer.js"></script>
     <script src="evolution/panel.js"></script>
+    <script src="meta/digits.js"></script>
     <script src="meta/network.js"></script>
     <script src="meta/rules.js"></script>
     <script src="meta/core.js"></script>

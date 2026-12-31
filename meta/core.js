@@ -107,8 +107,9 @@
     return c;
   }
   function create(data, budget, seed, { lock = false, guard = false } = {}) {
-    const a = data.validation.slice(0, 48),
-      b = data.validation.slice(48);
+    const half = data.validation.length / 2,
+      a = data.validation.slice(0, half),
+      b = data.validation.slice(half);
     const r = N.random(seed ^ 0x35a7fe11);
     const cache = new WeakMap();
     function measure(x) {
@@ -116,18 +117,20 @@
       const va = N.evaluate(x.net, a),
         vb = N.evaluate(x.net, b);
       let brier = 0;
-      const errors = [0, 0];
+      const errors = {},
+        seen = {};
       for (const p of a) {
-        const z = N.logit(x.net, p.x, p.y) / x.net.scale;
-        brier += (1 / (1 + Math.exp(-z)) - p.label) ** 2;
-        errors[p.label] += Number(Number(z >= 0) !== p.label);
+        const out = N.read(x.net, p);
+        brier += out.brier;
+        errors[p.label] = (errors[p.label] || 0) + Number(out.label !== p.label);
+        seen[p.label] = (seen[p.label] || 0) + 1;
       }
       const c = x.deployment.cost;
       const features = {
         loss: va.loss,
         error: 1 - va.accuracy,
         brier: brier / a.length,
-        worstClass: Math.max(...errors) / 24,
+        worstClass: Math.max(...Object.keys(seen).map((k) => errors[k] / seen[k])),
         time: Math.log1p(c.cycles / 1000),
         energy: Math.log1p(c.energy / 30000),
         size: Math.log1p(x.net.count / 20),

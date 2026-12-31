@@ -4,7 +4,10 @@
     N = SilicaNet,
     A = MetaFiles;
   const percent = (v) => (v * 100).toFixed(1) + '%';
-  const topology = (b) => [2, ...b.g.arch.widths, 1].join(' → ');
+  const topology = (b) =>
+    [b.net.weights[0][0].w.length, ...b.net.weights.map((layer) => layer.length)].join(' → ');
+  const isImage = () => run.config.dataset === 'digits';
+  const unit = () => (isImage() ? 'ภาพ' : 'จุด');
   const selection = { elite: 'เลือกตัวที่ดีที่สุด', uniform: 'สุ่มเท่ากัน', rank: 'ถ่วงตามอันดับ', tournament: 'แข่งขัน' };
   const policyName = (p) =>
     selection[p.selection] +
@@ -62,9 +65,52 @@
     bgctx.putImageData(pixels, 0, 0);
     rendered = net;
   }
+  // Mistakes come first, so a small sheet shows what the model gets wrong.
+  let sheet = [];
+  const columns = 10,
+    cells = 50;
+  function drawDigits() {
+    const b = chosen(),
+      rows = run.data[$('metaSplit').value].map((row) => ({ row, label: N.read(b.net, row).label }));
+    const wrong = rows.filter((t) => t.label !== t.row.label);
+    sheet = [...wrong, ...rows.filter((t) => t.label === t.row.label)].slice(0, cells);
+    const w = map.width / columns,
+      h = map.height / (cells / columns);
+    ctx.fillStyle = '#f8f9ff';
+    ctx.fillRect(0, 0, map.width, map.height);
+    ctx.textAlign = 'center';
+    ctx.font = '600 24px system-ui, sans-serif';
+    sheet.forEach(({ row, label }, i) => {
+      const x = (i % columns) * w,
+        y = Math.floor(i / columns) * h,
+        bad = label !== row.label;
+      if (point === row) {
+        ctx.fillStyle = '#dcd4ff';
+        ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+      }
+      row.v.forEach((v, k) => {
+        ctx.fillStyle = 'rgba(36,27,64,' + v + ')';
+        ctx.fillRect(x + 15 + (k % 8) * 7.5, y + 6 + Math.floor(k / 8) * 7.5, 7.5, 7.5);
+      });
+      ctx.fillStyle = bad ? '#c2410c' : '#5b6078';
+      ctx.fillText(bad ? row.label + ' → ' + label : label, x + w / 2, y + 90);
+    });
+    const summary = 'ทายผิด ' + wrong.length + ' จาก ' + rows.length + ' ภาพ';
+    map.setAttribute('aria-label', 'ภาพตัวเลขและผลทาย ' + summary);
+    if (!point) return ($('metaPoint').textContent = summary + ' เรียงไว้ก่อน (เฉลย → ที่ทาย)');
+    const out = M.execute(b.net, b.deployment, point.v).map((x) => x / b.net.scale),
+      best = N.classify(out),
+      top = Math.max(...out),
+      total = out.reduce((sum, x) => sum + Math.exp(x - top), 0);
+    $('metaPoint').textContent = 'ทาย ' + best + ' · เฉลย ' + point.label + ' · มั่นใจ ' + percent(1 / total);
+  }
   function drawMap() {
     const b = chosen(),
       net = b.net;
+    $('metaMapTitle').textContent = isImage() ? 'ตัวเลขที่ AI อ่าน' : 'ขอบเขตการจำแนก';
+    for (const e of document.querySelectorAll('.planeOnly')) e.hidden = isImage();
+    if (isImage()) return drawDigits();
+    map.setAttribute('aria-label', 'ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่');
     fillSurface(net);
     ctx.drawImage(bg, 0, 0, map.width, map.height);
     ctx.lineWidth = 1.2;
@@ -93,7 +139,7 @@
       dot(x, y, wrong ? 7.5 : 6.5, label ? orange : violet, wrong ? '#241b40' : 'white', wrong ? 3 : 2);
     }
     if (point) {
-      const score = M.execute(net, b.deployment, point.x, point.y) / net.scale;
+      const score = M.execute(net, b.deployment, [point.x, point.y])[0] / net.scale;
       dot(point.x, point.y, 13, 'white', '#1a193a', 3);
       dot(point.x, point.y, 8, score >= 0 ? orange : violet, 'white', 1);
       $('metaPoint').textContent =
@@ -102,14 +148,63 @@
   }
   map.onclick = (e) => {
     const box = map.getBoundingClientRect();
+    if (isImage()) {
+      const column = Math.floor((columns * (e.clientX - box.left)) / box.width),
+        line = Math.floor(((cells / columns) * (e.clientY - box.top)) / box.height);
+      point = sheet[line * columns + column]?.row || null;
+      return drawMap();
+    }
     point = {
       x: (4 * (e.clientX - box.left)) / box.width - 2,
       y: 1.8 - (3.6 * (e.clientY - box.top)) / box.height,
     };
     drawMap();
   };
-  $('metaSplit').onchange = drawMap;
+  $('metaSplit').onchange = () => {
+    if (isImage()) point = null;
+    drawMap();
+  };
+  // 64 inputs are unreadable as lines. Show each first-layer neuron as the
+  // 8 by 8 picture of its weights instead.
+  function weightMaps(b) {
+    const neurons = b.net.weights[0],
+      columns = Math.min(8, neurons.length),
+      lines = Math.ceil(neurons.length / columns),
+      size = Math.min(62, 250 / lines, 540 / columns),
+      cell = (size - 8) / 8;
+    let svg = '<svg viewBox="0 0 600 326" role="img" aria-label="น้ำหนักชั้นแรก ' + neurons.length + ' นิวรอน">';
+    neurons.forEach(({ w }, n) => {
+      const x = 300 + ((n % columns) - columns / 2) * size + 4,
+        y = 140 + (Math.floor(n / columns) - lines / 2) * size + 4,
+        peak = Math.max(1, ...w.map(Math.abs));
+      svg += '<g><title>นิวรอน ' + (n + 1) + '</title>';
+      svg +=
+        '<rect x="' + x + '" y="' + y + '" width="' + cell * 8 + '" height="' + cell * 8 + '" fill="white"/>';
+      w.forEach((v, i) => {
+        if (v)
+          svg +=
+            '<rect x="' +
+            (x + (i % 8) * cell) +
+            '" y="' +
+            (y + Math.floor(i / 8) * cell) +
+            '" width="' +
+            cell +
+            '" height="' +
+            cell +
+            '" fill="' +
+            (v > 0 ? violet : orange) +
+            '" fill-opacity="' +
+            (Math.abs(v) / peak).toFixed(2) +
+            '"/>';
+      });
+      svg += '</g>';
+    });
+    $('networkDiagram').innerHTML =
+      svg +
+      '<text x="300" y="306" font-size="14" fill="#565e7b" text-anchor="middle">น้ำหนัก 64 พิกเซลของนิวรอนชั้นแรกแต่ละตัว</text></svg>';
+  }
   function diagram(b) {
+    if (isImage()) return weightMaps(b);
     const sizes = [2, ...b.g.arch.widths, 1],
       net = b.net;
     const at = (l, i) => [
@@ -576,9 +671,9 @@
     ])
       $(id).disabled = busy;
     $('metaSummary').innerHTML = [
-      ['check', 'แม่นยำชุดทดสอบ', percent(a.accuracy), a.correct + ' / ' + a.total + ' จุด'],
+      ['check', 'แม่นยำชุดทดสอบ', percent(a.accuracy), a.correct + ' / ' + a.total + ' ' + unit()],
       ['dna', 'พารามิเตอร์', b.net.count, 'ค่า'],
-      ['clock', 'รอบคำนวณจำลอง', fmt(b.deployment.cost.cycles), 'ต่อ 256 จุด'],
+      ['clock', 'รอบคำนวณจำลอง', fmt(b.deployment.cost.cycles), 'ต่อ 256 ' + unit()],
       ['compare', 'จำนวนที่ลองต่อวิธี', fmt(h.attempts), 'แบบรวมซ้ำ'],
     ]
       .map(
@@ -634,7 +729,9 @@
       diff = b.deployment.cost.cycles - f.deployment.cost.cycles;
     $('metaConclusion').textContent =
       'เมื่อเทียบกับรุ่นปรับกฎชั้นนอก รุ่นปรับแกนทำนายถูก' +
-      (advantage === 0 ? 'เท่ากัน' : (advantage > 0 ? 'มากขึ้น ' : 'น้อยลง ') + Math.abs(advantage) + ' จุด') +
+      (advantage === 0
+        ? 'เท่ากัน'
+        : (advantage > 0 ? 'มากขึ้น ' : 'น้อยลง ') + Math.abs(advantage) + ' ' + unit()) +
       ' และใช้รอบจำลอง' +
       (diff === 0 ? 'เท่ากัน' : (diff > 0 ? 'เพิ่มขึ้น ' : 'ลดลง ') + fmt(Math.abs(diff)) + ' รอบ');
     const d = b.deployment,
@@ -654,11 +751,13 @@
       g.compiler.length +
       ' กฎแปล · ' +
       d.spec.ops.map((o) => o.name).join(' / ');
+    let layer = 1;
     $('metaKernels').innerHTML = d.kernels
       .map(
-        (k, i) =>
+        (k) =>
           '<tr><td>' +
-          (i === d.kernels.length - 1 ? 'ผลลัพธ์' : 'ซ่อน ' + (i + 1)) +
+          (layer === b.net.weights.length ? 'ผลลัพธ์' : 'ซ่อน ' + layer) +
+          (k.part ? ' · บวกสะสม' : (layer++, '')) +
           '</td><td>' +
           k.source +
           '</td><td>' +
@@ -668,7 +767,7 @@
           '</td></tr>',
       )
       .join('');
-    $('metaVerified').textContent = 'ผลดิบจาก VM ตรงกับโครงข่าย ' + a.matches + '/' + a.total + ' จุด';
+    $('metaVerified').textContent = 'ผลดิบจาก VM ตรงกับโครงข่าย ' + a.matches + '/' + a.total + ' ' + unit();
   }
   function go(i) {
     if (timer === null) {
@@ -716,6 +815,10 @@
     $('metaDialog').showModal();
   };
   $('metaDefault').onclick = () => fillOptions(M.defaults);
+  // Digit fits are about 30 times larger, so suggest fewer epochs.
+  $('metaForm').elements.namedItem('dataset').onchange = (e) => {
+    $('metaForm').elements.namedItem('epochs').value = e.target.value === 'digits' ? 16 : M.defaults.epochs;
+  };
   $('metaForm').onsubmit = (e) => {
     e.preventDefault();
     const opts = Object.fromEntries(new FormData(e.target));

@@ -24,7 +24,7 @@ function totals() {
   };
 }
 summary.all = totals();
-for (const dataset of Object.keys(N.datasets)) {
+for (const dataset of N.planar) {
   summary[dataset] = totals();
   for (let seed = 0; seed < 30; seed++) {
     const s = M.create({ dataset, seed }, { control: true }),
