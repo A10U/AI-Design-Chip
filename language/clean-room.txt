@@ -1,0 +1,10 @@
+Implement this compiler for NumLang from scratch using plain JavaScript. No Markdown, no comments or explanations. Return only JavaScript defining two functions. Use no external tools, no eval, no I/O or global state.
+
+1) function printProgram(tree): tree is either a string (return it) or an ARRAY [opName,...args] such as ['add',['mul','x','w'],'b']. Recursively use slice(1).map(printProgram).join(',') to produce add(mul(x,w),b).
+
+2) function compile(source, inputs, isa) must return a flat array of numbers, not arrays of arrays.
+- inputs = array of variable names e.g. ['x','b','w']. isa = array of strings e.g. ['mul','add','sub','relu','u_ra','u_ma'], may omit or reorder the last two.
+- tokenize with source.match(/[a-z][a-z0-9]*|\S/g) or []. Ignore whitespace. Parse one expression with recursive descent using an index. expr = name OR name '(' expr (',' expr)? ')'. Calls require an allowed op name (mul/add/sub require two args, relu has one) and all punctuation. A name without '(' must be present in inputs. Return [opName,...args] arrays for calls and strings for variables. Throw Error on invalid input, leftover tokens, bare variable at root.
+- Now compile the parsed expression recursively in a nested function emit(tree) returning register number. Strings return inputs.indexOf(tree). If operation add has a left child that is a mul call and isa.includes('u_ma'), replace the current expression with ['u_ma',tree[1][1],tree[1][2],tree[2]] before processing children. In the same manner turn add(relu(A),B) into ['u_ra',A,B] if isa has u_ra. Other calls unchanged.
+- Generate operands first via tree.slice(1).map(emit). Then allocate destination with let next=inputs.length shared across the whole program, const dest=next++ per instruction; throw if dest>255. Append to shared bytes with bytes.push(isa.indexOf(tree[0]),dest,...operandRegisters). Return dest from emit. At end of compile return bytes.
+Example compile('add(mul(x,w),b)', ['x','b','w'], ['mul','add','sub','relu','u_ra','u_ma']) should return [5,3,0,2,1].

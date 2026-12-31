@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Silica · ห้องทดลองภาษาและชิป</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="wrap row">
+        <div class="brand">
+          <svg viewBox="0 0 36 38" width="34" height="36" aria-hidden="true">
+            <path d="M2 10 18 1 34 10 18 19Z" fill="#7757f8" />
+            <path d="M2 15 18 24 34 15V21L18 30 2 21Z" fill="#5736df" />
+            <path d="M2 25 18 34 34 25V29L18 38 2 29Z" fill="#2b2364" /></svg
+          >Silica
+        </div>
+        <div class="modeTabs">
+          <button id="metaMode">โครงข่าย AI</button><button id="jointMode">วิวัฒนาการร่วม</button
+          ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button>
+        </div>
+        <div class="push row">
+          <button class="plain small" id="metaLoad">เปิดผล</button
+          ><input type="file" accept=".json" id="metaFile" hidden />
+          <button id="metaSave"><span data-icon="download"></span>บันทึก JSON</button>
+          <button class="plain small" id="coLoad">เปิดผล</button
+          ><input type="file" accept=".json" id="coFile" hidden />
+          <button id="coSave"><span data-icon="download"></span>บันทึก JSON</button
+          ><span class="local"><i></i> รันบนเครื่องนี้</span
+          ><button id="help" class="plain"><span data-icon="help"></span>วิธีทำงาน</button
+          ><button id="save"><span data-icon="download"></span>ส่งออก JSON</button>
+        </div>
+      </nav>
+    </header>
+    <main id="metaLab" class="wrap" hidden>
+      <section class="heading row">
+        <div>
+          <h1>วิวัฒนาการวิธีฝึกและเกณฑ์ประเมิน</h1>
+          <div class="subtitle" id="metaDesc"></div>
+        </div>
+        <div class="row tools">
+          <button id="metaSetup"><span data-icon="sliders"></span>ทดลองใหม่</button
+          ><button id="metaRun" class="primary"></button>
+        </div>
+      </section>
+      <section class="panel summary" id="metaSummary"></section>
+      <section class="netPair">
+        <article class="panel">
+          <div class="title row">
+            <span data-icon="chart"></span>
+            <h2>ขอบเขตการจำแนก</h2>
+            <select id="metaSplit" class="push" aria-label="ข้อมูลที่แสดง">
+              <option value="test">ชุดทดสอบ</option>
+              <option value="validation">ชุดตรวจสอบ</option>
+              <option value="train">ชุดฝึก</option>
+            </select>
+          </div>
+          <div class="mapArea">
+            <canvas
+              id="metaMap"
+              width="900"
+              height="490"
+              aria-label="ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่"
+            ></canvas>
+          </div>
+          <div class="netLegend row">
+            <span><i></i>กลุ่ม 0</span><span><i></i>กลุ่ม 1</span
+            ><span id="metaPoint" class="push" aria-live="polite"></span>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="title row">
+            <span data-icon="dna"></span>
+            <h2>โครงข่ายที่คัดเลือก</h2>
+            <span id="netShape" class="push mono badge"></span>
+          </div>
+          <div id="networkDiagram"></div>
+          <div class="netLegend row">
+            <span><i></i>น้ำหนักบวก</span><span><i></i>น้ำหนักลบ</span
+            ><button class="small push" id="metaModel"><span data-icon="download"></span>predict.js</button>
+          </div>
+        </article>
+      </section>
+      <section class="panel metaStrategy" id="corePanel">
+        <div class="row">
+          <span data-icon="sliders"></span>
+          <h2>แกนการเรียนรู้ที่ AI สร้าง</h2>
+          <span id="coreWinner" class="push badge"></span>
+        </div>
+        <p id="coreNote"></p>
+        <div id="coreTabs" role="group" aria-label="เลือกสูตรที่จะตรวจสอบ"></div>
+        <div id="coreInfo" aria-live="polite"></div>
+        <p id="coreVerdict"></p>
+        <p id="coreCaution" hidden>เวลาไม่มีผลต่อคะแนนที่สูตรนี้ให้โมเดลที่เลือก จึงอาจได้แบบที่ใช้รอบคำนวณสูง แม้ว่าคะแนนภายในจะดี</p>
+        <details id="coreDetails">
+          <summary>ดูผลตัดสินทั้ง 4 สูตรและวิธีอ่านสมการ</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>สูตร</th>
+                  <th>เลือกแบบ</th>
+                  <th>คะแนนแบบที่เลือก ↓</th>
+                  <th>คะแนนลูกในกลุ่ม ↓</th>
+                  <th>เฉลี่ยชุด B ↓</th>
+                </tr>
+              </thead>
+              <tbody id="coreRanks"></tbody>
+            </table>
+          </div>
+          <p id="coreSelected"></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>แบบ</th>
+                  <th>สูตรที่เลือก ↓</th>
+                  <th>สูตรตั้งต้น ↓</th>
+                  <th>อัตราผิดชุด A</th>
+                  <th>รอบจำลอง</th>
+                  <th>คะแนนชุด B ↓</th>
+                </tr>
+              </thead>
+              <tbody id="coreChoices"></tbody>
+            </table>
+          </div>
+          <p>
+            แต่ละสูตรฝึกลูก 4 ตัวด้วยกฎปรับน้ำหนักของตัวเอง แล้วใช้ชุด A จำนวน 48 จุดจัดอันดับแบบทั้งหมดและลูกในกลุ่มตนเอง ระบบใช้ชุด
+            B อีก 48 จุดวัดผู้ชนะทั้งสองแบบด้วยเกณฑ์เดียวกันแล้วเฉลี่ย สูตรที่ได้คะแนนต่ำสุดกำหนด 8 แบบที่อยู่ต่อและให้รางวัลกฎชั้นนอก
+            ตัวเลข M ใช้อ้างอิงแบบภายในรอบเดียว
+          </p>
+          <p>
+            คะแนนภายในยิ่งต่ำยิ่งดี โดย loss คือค่าความสูญเสีย error คือสัดส่วนที่ผิด brier
+            คือค่าเฉลี่ยกำลังสองของความคลาดเคลื่อนของความน่าจะเป็น และ worstClass คืออัตราผิดของกลุ่มที่แย่กว่า
+            ตัวแปรต้นทุนผ่านการปรับสเกลแล้ว
+          </p>
+          <p>
+            sum บวกค่า avg หาค่าเฉลี่ย blend ให้น้ำหนัก 75% กับ 25% ส่วน min และ max เลือกค่าน้อยหรือมาก ถ้าลงท้าย Abs
+            จะเทียบขนาดโดยไม่สนเครื่องหมาย กฎฝึกผสมทิศทางจาก Adam เกรเดียนต์ปรับสเกล (rms) โมเมนตัม และเครื่องหมายโมเมนตัม
+            (sign) สูตรรางวัลใช้ผลลูกที่ดีที่สุด (peak) เฉลี่ย (mean) มัธยฐาน (median) และท้ายสุด (floor)
+          </p>
+        </details>
+      </section>
+      <section class="panel metaStrategy" id="rulesPanel">
+        <div class="row">
+          <span data-icon="dna"></span>
+          <h2>กฎชั้นนอกที่ปรับตัวเอง</h2>
+          <span id="ruleWinner" class="push badge"></span>
+        </div>
+        <p id="ruleNote"></p>
+        <div id="ruleLine" role="group" aria-label="เลือกกฎในสายตระกูล"></div>
+        <div id="ruleInfo" aria-live="polite"></div>
+        <details id="ruleDetails">
+          <summary>ดูสิ่งที่เปลี่ยนจากกฎต้นทางและวิธีตัดสินผู้ชนะ</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>สิ่งที่เปลี่ยน</th>
+                  <th id="ruleBefore"></th>
+                  <th id="ruleAfter"></th>
+                </tr>
+              </thead>
+              <tbody id="ruleDiff"></tbody>
+            </table>
+          </div>
+          <p id="ruleOps"></p>
+          <p>
+            แต่ละกฎใช้สูตรของตัวเองจัดอันดับกลยุทธ์จากรอบก่อน แล้วสร้างหนึ่งกลยุทธ์ให้ลองออกแบบลูก 4 ตัว
+            เราตัดสินกฎทั้งสี่ด้วยสูตรรางวัลของแกนที่ชนะรอบนี้ ผู้ชนะกำหนดจำนวนกฎที่เก็บไว้และกลุ่มกฎที่มีสิทธิ์ให้กำเนิดรุ่นใหม่
+            กฎที่ได้เป็นพ่อแม่จะสุ่มแก้สำเนาตัวเองตามรายการที่สืบทอดมา รวมถึงแก้รายการนั้นเองได้
+          </p>
+          <p>
+            สูตรภายในดูว่าลูกที่ดีที่สุดพัฒนาจากแชมป์แค่ไหน ส่วนค่าเฉลี่ยนับเฉพาะส่วนที่ดีขึ้นจากท้ายกลุ่ม
+            มัธยฐานและลูกท้ายสุดเทียบกับท้ายกลุ่มเช่นกัน ตัวแปลสูตร เกณฑ์ตัดสินชุด B และงบการทดลองคงที่
+          </p>
+        </details>
+      </section>
+      <section class="panel metaStrategy">
+        <div class="row">
+          <span data-icon="sliders"></span>
+          <h2>กลยุทธ์ที่ชนะรอบนี้</h2>
+          <span id="metaWinner" class="push badge"></span>
+        </div>
+        <div id="metaPolicy"></div>
+        <div id="mutationBar"></div>
+        <div id="mutationLabels"></div>
+        <details>
+          <summary>เปรียบเทียบวิธีสร้างรุ่นลูกทั้ง 4 แบบ</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>กฎ</th>
+                  <th>วิธีคัดพ่อแม่</th>
+                  <th>โอกาสผสม</th>
+                  <th>จำนวนครั้งที่แก้</th>
+                  <th>คะแนนลูกที่ดีที่สุด ↓</th>
+                  <th>รางวัลจากแกน ↑</th>
+                </tr>
+              </thead>
+              <tbody id="strategyRanks"></tbody>
+            </table>
+          </div>
+          <p>
+            แต่ละวิธีเสนอรุ่นลูก 4 ตัวจากประชากรเดียวกัน แกนที่ชนะคำนวณรางวัลจากผลงานลูก รางวัลนี้ใช้คัดกฎชั้นนอกตั้งแต่รอบที่ 2
+            แบบโครงข่ายที่ดีที่สุดอาจมาจากรอบก่อน
+          </p>
+        </details>
+      </section>
+      <section class="panel history">
+        <div class="row">
+          <span data-icon="chart"></span>
+          <h2>เทียบกับรุ่นเดิม</h2>
+          <select id="metaMetric" class="push" aria-label="เลือกตัวชี้วัด">
+            <option value="score">คะแนนรวม ↓</option>
+            <option value="accuracy">แม่นยำชุดทดสอบ ↑</option>
+            <option value="cycles">รอบจำลอง ↓</option>
+            <option value="size">พารามิเตอร์ ↓</option>
+          </select>
+        </div>
+        <div class="row netLegend">
+          <span><i></i>ปรับแกน</span><span><i></i>ปรับกฎชั้นนอก</span><span class="push" id="metaProgress"></span>
+        </div>
+        <div id="metaChart"></div>
+        <div class="slider row">
+          <button id="metaPrev" data-icon="left" class="icon" aria-label="รอบก่อน"></button
+          ><input id="metaCursor" type="range" min="0" aria-label="เลือกรอบ" /><button
+            id="metaNext"
+            data-icon="right"
+            class="icon"
+            aria-label="รอบถัดไป"
+          ></button
+          ><output id="metaRound"></output>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>วิธีค้นหา</th>
+                <th>โครงข่าย</th>
+                <th>คะแนนรวม ↓</th>
+                <th>แม่นยำชุดทดสอบ</th>
+                <th>พารามิเตอร์</th>
+                <th>รอบจำลอง</th>
+                <th>พลังงานจำลอง</th>
+              </tr>
+            </thead>
+            <tbody id="metaCompare"></tbody>
+          </table>
+        </div>
+        <p id="metaConclusion"></p>
+      </section>
+      <section class="panel metaStrategy">
+        <div class="row">
+          <span data-icon="chip"></span>
+          <h2>โปรแกรมของแต่ละชั้น</h2>
+        </div>
+        <p id="metaISA"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ชั้น</th>
+                <th>สูตร NumLang</th>
+                <th>นิวรอน</th>
+                <th>ไบต์ต่อโปรแกรม</th>
+              </tr>
+            </thead>
+            <tbody id="metaKernels"></tbody>
+          </table>
+        </div>
+        <div class="netLegend row">
+          <span id="metaVerified"></span
+          ><button class="small push" id="metaCompiler"><span data-icon="download"></span>compiler.js</button
+          ><button class="small" id="metaRtl"><span data-icon="download"></span>ALU.v</button>
+        </div>
+        <details>
+          <summary>ข้อมูล วิธีฝึก และการเปรียบเทียบ</summary>
+          <p>
+            ข้อมูลสังเคราะห์สองมิติแบ่งเป็นชุดฝึก 128 จุด ชุดตรวจสอบ 96 จุด และชุดทดสอบ 256 จุดโดยไม่มีพิกัดซ้ำกัน โครงข่ายใช้ ReLU
+            ในชั้นซ่อน 1–3 ชั้น และฝึกน้ำหนักบน CPU ตามกฎของแต่ละวิธี จากนั้นแปลงน้ำหนักเป็นจำนวนเต็มเพื่อใช้กับ Silica VM
+            ความหนาเส้นในรูปสื่อถึงขนาดน้ำหนัก และสีของจุดแทนคำตอบจริง จุดที่ทำนายผิดมีวงแหวนสีเข้ม
+          </p>
+          <p>
+            ทั้งสี่วิธีเริ่มจาก 8 แบบเดียวกัน และแต่ละรอบเสนออีก 16 แบบ วิธีคงที่ใช้การแข่งพ่อแม่ 3 ตัว โอกาสผสม 35% และแก้ไขสองครั้ง
+            รุ่นก่อนปรับได้ถึงกฎชั้นนอก รุ่นใหม่ปรับสูตรฝึกและเกณฑ์คัดเลือกได้ด้วย การฝึกที่มีสถาปัตยกรรม กฎฝึก
+            และอัตราเรียนรู้เหมือนกันใช้ผลเดิมซ้ำได้ จำนวนช่องทดลองเท่ากันแต่เวลา CPU อาจต่างกัน
+          </p>
+          <p>
+            คะแนนรวมยิ่งต่ำยิ่งดี คิดจากความผิดพลาดและค่าความสูญเสียบนชุดตรวจสอบ ร่วมกับจำนวนพารามิเตอร์ ต้นทุนรอบ พลังงาน
+            ขนาดโปรแกรม พื้นที่ชิป และจำนวนกฎ ใช้ชุดทดสอบเพื่อรายงานผลเท่านั้น แผนที่แสดงผลของฝั่งปรับแกน
+            คะแนนรวมนี้ใช้เทียบข้ามวิธีและอาจแย่ลงได้เมื่อเกณฑ์ภายในเปลี่ยน ตัวเลขต้นทุนประเมินการทำนาย 256 จุด ไม่รวมการฝึก
+          </p>
+        </details>
+      </section>
+      <footer>การทดลองใน Silica VM · ค่าพลังงานและพื้นที่เป็นหน่วยสมมุติ · Verilog ครอบคลุมเฉพาะวงจรคำนวณ</footer>
+    </main>
+    <dialog id="metaDialog">
+      <form id="metaForm">
+        <div class="row">
+          <h2>ทดลองออกแบบโครงข่าย</h2>
+          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+        </div>
+        <label
+          >โจทย์จำแนกจุด<select name="dataset">
+            <option value="moons">จันทร์เสี้ยว</option>
+            <option value="rings">วงแหวน</option>
+            <option value="xor">สลับสี่มุม · XOR</option>
+          </select></label
+        >
+        <div class="fieldpair">
+          <label>จำนวนรอบ<input name="rounds" type="number" min="1" max="80" required /></label
+          ><label>จำนวน Epoch ต่อแบบ<input name="epochs" type="number" min="8" max="80" required /></label>
+        </div>
+        <div class="fieldpair">
+          <label>งบพื้นที่ชิป<input name="budget" type="number" min="48" max="192" required /></label
+          ><label>Seed<input name="seed" type="number" min="0" max="4294967295" required /></label>
+        </div>
+        <small>เปลี่ยน Seed เพื่อสุ่มจุดใหม่และเริ่มค้นหาใหม่ด้วยเงื่อนไขเดียวกันทั้งสองวิธี</small>
+        <div class="actions row">
+          <button id="metaDefault" type="button">คืนค่าเริ่มต้น</button><button class="primary">เริ่มทดลอง</button>
+        </div>
+      </form>
+    </dialog>
+    <main id="jointLab" class="wrap" hidden>
+      <section class="heading row">
+        <div>
+          <h1>วิวัฒนาการภาษา คอมไพเลอร์ และชิป</h1>
+          <div class="subtitle" id="coDesc"></div>
+        </div>
+        <div class="row tools">
+          <button id="coSettings"><span data-icon="sliders"></span>ทดลองใหม่</button
+          ><button id="coRun" class="primary"></button>
+        </div>
+      </section>
+      <section class="panel summary" id="coStats"></section>
+      <section class="coGrid">
+        <article class="panel">
+          <div class="title row">
+            <span data-icon="code"></span>
+            <h2>ภาษา</h2>
+            <select id="coTask" aria-label="โจทย์ตัวอย่าง" class="push"></select>
+          </div>
+          <pre id="coSource"></pre>
+          <div class="coInfo">
+            <h3>รูปแบบคำสั่งใหม่</h3>
+            <div id="coForms"></div>
+          </div>
+          <div class="coBottom">
+            <button id="coEdit" class="small"><span data-icon="edit"></span>ลองแก้สูตร</button
+            ><span id="coLength"></span>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="title row">
+            <span data-icon="sliders"></span>
+            <h2>คอมไพเลอร์</h2>
+            <span class="badge push" id="coCount"></span>
+          </div>
+          <div id="coPasses"></div>
+          <div class="coInfo">
+            <h3>คำสั่งเครื่องที่ได้</h3>
+            <pre id="coAssembly"></pre>
+          </div>
+          <div class="coBottom">
+            <button class="small" id="coJS"><span data-icon="download"></span>คอมไพเลอร์ .js</button
+            ><span id="coBytes"></span>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="title row">
+            <span data-icon="chip"></span>
+            <h2>สถาปัตยกรรมชิป</h2>
+            <span class="badge push mono" id="coArea"></span>
+          </div>
+          <div class="board" id="coBoard"></div>
+          <div id="coSilicon"></div>
+          <div class="coBottom">
+            <button class="small" id="coRTL"><span data-icon="download"></span>ALU.v</button
+            ><span id="coOverlap"></span>
+          </div>
+        </article>
+      </section>
+      <section class="panel history">
+        <div class="row coHistory">
+          <span data-icon="chart"></span>
+          <h2>เส้นทางวิวัฒนาการ</h2>
+          <span id="coStatus"></span>
+          <select class="push" aria-label="ดูสถิติ" id="coMetric">
+            <option value="cycles">รอบคำนวณ</option>
+            <option value="energy">พลังงานจำลอง</option>
+            <option value="chars">ความยาวซอร์ส</option>
+            <option value="bytes">ขนาดไบต์โค้ด</option>
+            <option value="instructions">จำนวนคำสั่ง</option>
+          </select>
+        </div>
+        <div id="coGraph"></div>
+        <div class="slider row">
+          <button class="icon" id="coPrev" data-icon="left" aria-label="รุ่นก่อน"></button
+          ><input type="range" id="coCursor" min="0" aria-label="ดูรุ่นที่เลือก" /><button
+            class="icon"
+            id="coNext"
+            data-icon="right"
+            aria-label="รุ่นถัดไป"
+          ></button
+          ><output id="coGen"></output>
+        </div>
+        <div id="coChecks" class="row"></div>
+      </section>
+      <section class="panel results">
+        <div class="row">
+          <span data-icon="compare"></span>
+          <h2>ส่วนไหนช่วยให้ดีขึ้น</h2>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>แบบทดสอบ</th>
+                <th>รอบคำนวณ</th>
+                <th>พลังงาน</th>
+                <th>คำสั่งเครื่อง</th>
+                <th>ไบต์โค้ด</th>
+                <th>อักขระซอร์ส</th>
+                <th>พื้นที่</th>
+              </tr>
+            </thead>
+            <tbody id="coCompare"></tbody>
+          </table>
+        </div>
+        <p id="coImpact"></p>
+        <div class="transfer">
+          <h3>ทดสอบกับ 500 สูตรที่ไม่ใช้คัดเลือก</h3>
+          <p id="transferImpact"></p>
+        </div>
+        <details>
+          <summary>วิธีคัดเลือกและข้อจำกัด</summary>
+          <p>
+            ระบบเริ่มด้วยชิปที่คัดจากการจัดสรรทรัพยากร 250 แบบภายใต้งบเดียวกัน ใช้ NumLang แบบพื้นฐาน และยังไม่มีกฎเพิ่มประสิทธิภาพ
+            จากนั้นผสมและกลายพันธุ์ส่วนขยายภาษา ลำดับกฎแปล และแบบชิปพร้อมกัน คัดแบบที่ตอบถูกในโจทย์ทั้งสามอย่างละ 24 ตัวอย่าง
+            โหมดเผื่องานใหม่แบ่งน้ำหนักรอบและพลังงานครึ่งหนึ่งให้สูตรฝึกเสริมอีก 12 สูตร สถิติด้านบนแสดงเฉพาะ 3 โจทย์หลัก
+            ระบบให้คะแนนจากรอบคำนวณ พลังงาน ขนาดไบต์โค้ด ความกระชับของภาษา ความซับซ้อนของกฎและพื้นที่
+          </p>
+          <p>
+            แถบเลื่อนแสดงผู้ชนะของแต่ละรุ่น การทดลองต่อใช้ประชากรรุ่นล่าสุดเสมอ บันทึก JSON เพื่อเปิดผลที่เลือกและทำต่อในภายหลัง
+            ระบบจะคำนวณซ้ำจาก Seed เพื่อตรวจสอบการกู้คืน
+          </p>
+          <p>
+            ระบบแก้ชุดกฎที่คอมไพเลอร์ใช้จริงภายในขอบเขตที่กำหนด ตัวอ่านกฎและเครื่องเสมือนคงเดิม ภาษาเพิ่มคำสั่งได้สูงสุด 5 รูปแบบ
+            คอมไพเลอร์ใช้กฎได้ 9 ข้อ ชิปเพิ่มวงจรได้ 3 ชนิด การแก้สูตรเป็นการทดสอบแยกและไม่ร่วมคัดเลือก
+          </p>
+          <p>
+            ตารางรวมงาน Residual ReLU, Gated MLP และ Squared distance อย่างละ 256 ตัวอย่าง
+            ขนาดซอร์สนับอักขระในโปรแกรม ไม่รวมพจนานุกรมซึ่งมีต้นทุนแยกในคะแนน การปิดทีละส่วนใช้ส่วนที่เหลือจากรุ่นที่เลือกโดยไม่ปรับใหม่
+            จึงนำผลต่างมาบวกกันไม่ได้
+          </p>
+        </details>
+      </section>
+      <footer>
+        ผลจากเครื่องจำลอง Silica VM · ตัวเลขพื้นที่และพลังงานเป็นหน่วยสมมุติ · ไฟล์ Verilog ครอบคลุมเฉพาะวงจรคำนวณ
+      </footer>
+    </main>
+    <dialog id="coOptions">
+      <form id="coForm">
+        <div class="row">
+          <h2>การทดลองร่วมรอบใหม่</h2>
+          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+        </div>
+        <label
+          >เป้าหมาย<select name="goal">
+            <option value="balanced">สมดุล</option>
+            <option value="general">เผื่องานใหม่ · เพิ่มสูตรฝึก 12 สูตร</option>
+            <option value="speed">เน้นความเร็ว</option>
+            <option value="energy">เน้นประหยัดพลังงาน</option>
+          </select></label
+        >
+        <div class="fieldpair">
+          <label>งบพื้นที่<input type="number" name="budget" min="16" max="256" required /></label
+          ><label>Seed<input type="number" name="seed" min="0" max="4294967295" required /></label>
+        </div>
+        <div class="fieldpair">
+          <label>จำนวนรุ่น<input type="number" name="generations" min="1" max="500" required /></label
+          ><label>ประชากรต่อรุ่น<input type="number" name="population" min="6" max="64" required /></label>
+        </div>
+        <small>ใช้ Seed เดิมและการตั้งค่าเดิมเพื่อทำซ้ำ เปลี่ยน Seed เพื่อสำรวจทางเลือกอื่น</small>
+        <div class="actions row">
+          <button type="button" id="coDefault">คืนค่าเริ่มต้น</button
+          ><button class="primary push">เริ่มทดลอง</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="coEditor">
+      <div class="row">
+        <h2>ทดสอบคอมไพเลอร์รุ่นที่เลือก</h2>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+      </div>
+      <p id="coFormula"></p>
+      <textarea id="coDraft" rows="5" spellcheck="false" maxlength="4096" aria-label="สูตรที่ทดสอบ"></textarea>
+      <div class="row actions">
+        <button id="coOld">ใช้สูตร NumLang เดิม</button
+        ><button id="coTest" class="primary push">แปลและทดสอบ</button>
+      </div>
+      <pre id="coResult" aria-live="polite"></pre>
+    </dialog>
+    <main id="compilerLab" class="wrap" hidden>
+      <section class="heading row">
+        <div>
+          <h1>ห้องทดลองภาษา NumLang</h1>
+          <div class="subtitle">ออกแบบและพัฒนาด้วย Qwen2.5-Coder 7B และ Codex · รันบน Silica VM</div>
+        </div>
+        <div class="row tools">
+          <button id="exportCompiler"><span data-icon="download"></span>คอมไพเลอร์ .js</button>
+          <button id="compileProgram" class="primary"><span data-icon="play"></span>แปลและรัน</button>
+        </div>
+      </section>
+      <section class="workbench">
+        <article class="panel bench">
+          <div class="row">
+            <span data-icon="code"></span>
+            <h2>โปรแกรมต้นฉบับ</h2>
+            <select class="push" id="example" aria-label="เลือกตัวอย่าง"></select>
+          </div>
+          <div id="problem"></div>
+          <textarea
+            spellcheck="false"
+            maxlength="4096"
+            id="numSource"
+            rows="6"
+            aria-label="ซอร์สโค้ด NumLang"
+          ></textarea>
+          <div class="row benchInfo">
+            <span>แก้ไขสูตรได้ · ⌘ หรือ Ctrl + Enter เพื่อรัน</span
+            ><button class="plain push" id="restoreNum">คืนสูตร</button>
+          </div>
+          <div class="row">
+            <h3>ค่าอินพุต</h3>
+            <button id="newInputs" class="small push">สุ่มค่าใหม่</button>
+          </div>
+          <div id="inputsGrid"></div>
+        </article>
+        <article class="panel bench">
+          <div class="row">
+            <span data-icon="chip"></span>
+            <h2>ผลการแปล</h2>
+            <select class="push" id="target" aria-label="ชุดคำสั่งเป้าหมาย">
+              <option value="chip">ชิปที่เลือก</option>
+              <option value="base">คำสั่งพื้นฐาน</option>
+            </select>
+          </div>
+          <div id="targetDesc"></div>
+          <div id="runState" role="status"></div>
+          <div class="scroll" id="traceBox">
+            <table id="trace">
+              <thead>
+                <tr>
+                  <th>รีจิสเตอร์</th>
+                  <th>คำสั่ง</th>
+                  <th>ไบต์โค้ด (hex)</th>
+                  <th>ค่า</th>
+                </tr>
+              </thead>
+              <tbody id="traceBody"></tbody>
+            </table>
+          </div>
+          <div id="comparison"></div>
+          <div class="row">
+            <button class="small" id="inspectChip">เปลี่ยนชิปในห้องทดลอง</button
+            ><button class="small push" id="exportBytes"><span data-icon="download"></span>บันทึก .bin</button>
+          </div>
+        </article>
+      </section>
+      <section class="panel bench reference">
+        <div class="row">
+          <span data-icon="code"></span>
+          <h2>เขียนโปรแกรมแรก</h2>
+          <span class="badge push mono">NumLang</span>
+        </div>
+        <p>
+          เขียนนิพจน์เดียวโดยใช้ชื่อตัวแปรที่อยู่ในช่องอินพุต ซ้อนคำสั่งแทนค่า a และ b ได้ เช่น
+          <code>add(mul(x0,w0),b)</code> ในโจทย์ Residual ReLU ใส่ตัวเลขในช่องอินพุตเท่านั้น
+        </p>
+        <div class="syntax">
+          <div><code>mul(a,b)</code>คูณ a กับ b</div>
+          <div><code>add(a,b)</code>บวก a กับ b</div>
+          <div><code>sub(a,b)</code>ลบ b จาก a</div>
+          <div><code>relu(a)</code>เลือกค่าที่มากกว่าระหว่าง a กับ 0</div>
+        </div>
+        <details>
+          <summary>ดูซอร์สโค้ดคอมไพเลอร์ที่ใช้งานอยู่</summary>
+          <pre id="compilerText"></pre>
+        </details>
+      </section>
+      <footer>
+        คอมไพเลอร์แปลสูตรเป็นคำสั่งของ Silica VM โดยตรง · เปลี่ยนโจทย์ในหน้านี้ได้โดยไม่เปลี่ยนชิป ·
+        ผลทดสอบเทียบกับสูตรต้นแบบที่เลือก
+      </footer>
+    </main>
+    <main class="wrap" id="chipLab" hidden>
+      <section class="heading row">
+        <div>
+          <h1>ห้องทดลองวิวัฒนาการชิป</h1>
+          <div class="subtitle" id="subtitle"></div>
+        </div>
+        <div class="row tools">
+          <button id="settings"><span data-icon="sliders"></span>ตั้งค่าการทดลอง</button
+          ><button class="primary" id="run"></button>
+        </div>
+      </section>
+      <section class="panel summary" id="summary"></section>
+      <section class="split">
+        <article class="panel hardware">
+          <div class="title row">
+            <span data-icon="chip"></span>
+            <h2>สถาปัตยกรรมชิป</h2>
+            <button id="rtl" class="small push" title="ดาวน์โหลดเฉพาะวงจรคำนวณแบบขนาน">
+              <span data-icon="download"></span>ALU.v</button
+            ><span class="badge mono" id="generation"></span>
+          </div>
+          <div class="board" id="board"></div>
+          <div id="facts" class="facts"></div>
+        </article>
+        <article class="panel language">
+          <div class="title row">
+            <span data-icon="code"></span>
+            <h2>คำสั่งที่วิวัฒนาการ</h2>
+            <button class="push small" id="edit"><span data-icon="edit"></span>ทดลองแก้โค้ด</button>
+          </div>
+          <div class="tabs row" id="tabs">
+            <button data-tab="source">ซอร์สโค้ด</button><button data-tab="assembly">แอสเซมบลี</button
+            ><button data-tab="bytes">ไบต์โค้ด</button>
+          </div>
+          <div id="codebox"></div>
+          <div class="dictionary">
+            <h3>ความหมายของคำสั่ง</h3>
+            <div id="rules"></div>
+          </div>
+          <div id="verified" class="row"></div>
+        </article>
+      </section>
+      <section class="panel history">
+        <div class="row">
+          <span data-icon="chart"></span>
+          <h2>เส้นทางวิวัฒนาการ</h2>
+          <span id="progress"></span
+          ><select id="metric" class="push" aria-label="ตัวชี้วัดกราฟ">
+            <option value="cycles">รอบคำนวณ</option>
+            <option value="energy">พลังงานจำลอง</option>
+            <option value="size">บรรทัดโค้ด</option>
+          </select>
+        </div>
+        <div id="graph"></div>
+        <div class="slider row">
+          <button class="icon" id="prev" aria-label="รุ่นก่อนหน้า" data-icon="left"></button
+          ><input type="range" min="0" max="40" value="40" id="cursor" aria-label="เลือกรุ่นชิป" /><button
+            class="icon"
+            id="next"
+            aria-label="รุ่นถัดไป"
+            data-icon="right"
+          ></button
+          ><output id="genlabel"></output>
+        </div>
+      </section>
+      <section class="panel results">
+        <div class="row">
+          <span data-icon="compare"></span>
+          <h2>เปรียบเทียบในงบพื้นที่เดียวกัน</h2>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>แบบชิป</th>
+                <th>พื้นที่</th>
+                <th>รอบคำนวณ</th>
+                <th>พลังงาน</th>
+                <th>บรรทัดโค้ด</th>
+                <th>คำสั่งเครื่อง</th>
+              </tr>
+            </thead>
+            <tbody id="compare"></tbody>
+          </table>
+        </div>
+        <p id="verdict"></p>
+      </section>
+      <footer>
+        ตัวเลขทั้งหมดมาจากแบบจำลองเชิงประมาณสำหรับข้อมูล 256 ตัวอย่าง · พื้นที่และพลังงานใช้หน่วยสมมุติ
+        ผลนี้ใช้ทำนายความเร็วของชิปจริงไม่ได้
+      </footer>
+    </main>
+    <dialog id="config">
+      <form id="form">
+        <div class="row">
+          <h2>ตั้งค่าการทดลอง</h2>
+          <button class="icon push" type="button" data-close data-icon="close" aria-label="ปิด"></button>
+        </div>
+        <label>โจทย์ประมวลผล<select name="task" id="task"></select></label>
+        <div id="formula" class="mono"></div>
+        <label
+          >เป้าหมายการคัดเลือก<select name="goal">
+            <option value="balanced">สมดุลความเร็วและพลังงาน</option>
+            <option value="speed">เน้นความเร็ว</option>
+            <option value="energy">เน้นประหยัดพลังงาน</option>
+          </select></label
+        >
+        <label>งบพื้นที่ชิป (หน่วยจำลอง)<input name="budget" type="number" min="16" max="512" required /></label>
+        <div class="fieldpair">
+          <label>จำนวนรุ่น<input name="generations" type="number" min="1" max="200" required /></label
+          ><label>ประชากรต่อรุ่น<input name="population" type="number" min="4" max="64" required /></label>
+        </div>
+        <label>ค่าเริ่มสุ่ม (Seed)<input name="seed" type="number" min="0" max="4294967295" required /></label>
+        <small>ใช้ค่าเดิมเพื่อทำซ้ำการทดลอง หรือเปลี่ยนค่านี้เพื่อสำรวจแบบใหม่</small>
+        <div class="actions row">
+          <button type="button" id="reset">คืนค่าเริ่มต้น</button
+          ><button class="primary push"><span data-icon="play"></span>เริ่มทดลอง</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="manual">
+      <div class="row">
+        <h2>โลกจำลองนี้ทำงานอย่างไร</h2>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+      </div>
+      <p>
+        Silica ใช้อัลกอริทึมวิวัฒนาการบนเครื่องคุณ ไม่ต้องเชื่อมต่อโมเดลภายนอก เริ่มจากชิปหนึ่งเลน คำสั่งพื้นฐานคือ mul, add, sub และ
+        relu
+      </p>
+      <h3>1 &nbsp; สร้างชิปและภาษาเป็นคู่</h3>
+      <p>
+        แต่ละรุ่นผสมและกลายพันธุ์จำนวนเลนคำนวณ แบงก์หน่วยความจำ รีจิสเตอร์ และการทำงานซ้อนกัน
+        ระบบดึงส่วนของสูตรโจทย์มาประกอบเป็นคำสั่งใหม่ได้สูงสุด 4 ชนิด
+      </p>
+      <p>
+        <b>u_</b> คือคำสั่งที่ใช้วงจรเฉพาะ คิดต้นทุนเพิ่มตามขนาดและจำนวนเลน ส่วน <b>f_</b> คือแมโครที่ขยายเป็นคำสั่งย่อยได้ ตัวอักษร
+        m, a, s, r แทนการคูณ บวก ลบ และ ReLU ตามลำดับการประเมิน สูตรเต็มอยู่ในตารางคำสั่ง
+      </p>
+      <h3>2 &nbsp; แปลโค้ดและตรวจคำตอบ</h3>
+      <p>
+        โครงไวยากรณ์กำหนดไว้ล่วงหน้า แต่ชุดฟังก์ชันและชุดคำสั่งเครื่องเปลี่ยนได้ คอมไพเลอร์ขยายสูตรแล้วเลือกคำสั่งเครื่อง
+        เครื่องเสมือนรันไบต์โค้ดกับข้อมูลคัดเลือก 24 ชุด ชิปที่เกินงบหรือให้คำตอบผิดจะถูกคัดออก
+      </p>
+      <h3>3 &nbsp; เลือกแบบที่เหมาะกับเป้าหมาย</h3>
+      <p>
+        ให้คะแนนจากรอบคำนวณ พลังงาน ความกระชับของโปรแกรมรวมคำจำกัดความ และพื้นที่วงจร เลื่อนแถบใต้กราฟเพื่อดูผู้ชนะของแต่ละรุ่น
+        ผู้ชนะอาจใช้รอบเพิ่มขึ้นได้เมื่อประหยัดพลังงานมากขึ้น
+      </p>
+      <p>ทดสอบซ้ำด้วยข้อมูลอีก 256 ชุดที่ไม่ใช้คัดเลือก การผ่านชุดทดสอบไม่ได้รับประกันความถูกต้องบนทุกอินพุต</p>
+      <h3>อ่านตัวเลขให้ถูก</h3>
+      <p>
+        แต่ละเลนประมวลผลหนึ่งตัวอย่างต่อชุดย่อย แต่ละคำสั่งเครื่องใช้หนึ่งรอบ และแต่ละแบงก์อ่านหรือเขียนหนึ่งค่าต่อรอบ
+        ระบบนับการพักข้อมูลเมื่อรีจิสเตอร์ไม่พอ และประมาณผลของการซ้อนงานระหว่างชุดย่อย
+      </p>
+      <p>
+        ปุ่ม ALU.v ส่งออกวงจรคำนวณขนาน Verilog แบบจำนวนเต็ม 32 บิต ยังไม่รวมหน่วยความจำ รีจิสเตอร์ หรือวงจรควบคุม
+        แผนผังแสดงจำนวนหน่วยตามแบบที่เลือก ขนาดรูปไม่ได้แทนพื้นที่จริง แบบจำลองนี้ไม่จำลองทรานซิสเตอร์ ความถี่ ความร้อน
+        หรือเวลาส่งสัญญาณ
+      </p>
+    </dialog>
+    <dialog id="editor">
+      <div class="row">
+        <h2>ทดลองแก้โค้ด</h2>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+      </div>
+      <p id="editinfo"></p>
+      <textarea id="draft" rows="8" maxlength="4096" spellcheck="false" aria-label="แก้ไขโปรแกรม"></textarea>
+      <small>กำหนดค่าแต่ละชื่อครั้งเดียว บรรทัดสุดท้ายต้องส่งผลไปที่ y การทดลองนี้ไม่เปลี่ยนชิปหรือผลการค้นหา</small>
+      <div class="actions row">
+        <button id="restore">คืนโค้ดเดิม</button
+        ><button class="primary push" id="check"><span data-icon="play"></span>แปลและทดสอบ</button>
+      </div>
+      <div id="feedback" aria-live="polite"></div>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="chip.js"></script>
+    <script src="rtl.js"></script>
+    <script src="app.js"></script>
+    <script src="language/compiler.js"></script>
+    <script src="bridge.js"></script>
+    <script src="lab.js"></script>
+    <script src="evolution/compiler.js"></script>
+    <script src="evolution/search.js"></script>
+    <script src="evolution/transfer.js"></script>
+    <script src="evolution/panel.js"></script>
+    <script src="meta/network.js"></script>
+    <script src="meta/rules.js"></script>
+    <script src="meta/core.js"></script>
+    <script src="meta/search.js"></script>
+    <script src="meta/artifacts.js"></script>
+    <script src="meta/panel.js"></script>
+  </body>
+</html>

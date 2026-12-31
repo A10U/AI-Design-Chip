@@ -1,0 +1,506 @@
+{
+  "all": {
+    "runs": 300,
+    "freeIgnoresTime": 168,
+    "methods": {
+      "core": {
+        "score": {
+          "mean": 0.14957632457755946,
+          "median": 0.14016456427862006,
+          "max": 0.29093059489550394
+        },
+        "correct": {
+          "mean": 252.47666666666666,
+          "median": 253,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1714.8966666666668,
+          "median": 1552,
+          "max": 7929
+        },
+        "energy": {
+          "mean": 59868.86,
+          "median": 55522.5,
+          "max": 280242
+        }
+      },
+      "free": {
+        "score": {
+          "mean": 0.1521889614849637,
+          "median": 0.14390716240495854,
+          "max": 0.2862594704658111
+        },
+        "correct": {
+          "mean": 252.42,
+          "median": 254,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 2032.8533333333332,
+          "median": 1624,
+          "max": 35183
+        },
+        "energy": {
+          "mean": 63555.05333333334,
+          "median": 56355,
+          "max": 277815
+        }
+      },
+      "outer": {
+        "score": {
+          "mean": 0.1547789832262233,
+          "median": 0.14923824425957835,
+          "max": 0.28122051336222426
+        },
+        "correct": {
+          "mean": 252.51666666666668,
+          "median": 254,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1664.68,
+          "median": 1618,
+          "max": 3886
+        },
+        "energy": {
+          "mean": 59421.57,
+          "median": 55535,
+          "max": 141549
+        }
+      }
+    },
+    "against": {
+      "free": {
+        "score": {
+          "better": 158,
+          "ties": 3,
+          "worse": 139,
+          "p": 0.2962581247550036
+        },
+        "correct": {
+          "better": 94,
+          "ties": 117,
+          "worse": 89,
+          "p": 0.7675626320478239
+        },
+        "cycles": {
+          "better": 146,
+          "ties": 56,
+          "worse": 98,
+          "p": 0.0025507667048168944
+        },
+        "energy": {
+          "better": 170,
+          "ties": 14,
+          "worse": 116,
+          "p": 0.0016773416032681509
+        }
+      },
+      "outer": {
+        "score": {
+          "better": 197,
+          "ties": 0,
+          "worse": 103,
+          "p": 6.219210238267976e-8
+        },
+        "correct": {
+          "better": 96,
+          "ties": 103,
+          "worse": 101,
+          "p": 0.7757387167068791
+        },
+        "cycles": {
+          "better": 128,
+          "ties": 31,
+          "worse": 141,
+          "p": 0.4644454930365929
+        },
+        "energy": {
+          "better": 138,
+          "ties": 5,
+          "worse": 157,
+          "p": 0.294625539141747
+        }
+      }
+    }
+  },
+  "moons": {
+    "runs": 100,
+    "freeIgnoresTime": 54,
+    "methods": {
+      "core": {
+        "score": {
+          "mean": 0.12801509535181674,
+          "median": 0.12503813853248433,
+          "max": 0.29093059489550394
+        },
+        "correct": {
+          "mean": 255.05,
+          "median": 256,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1657.18,
+          "median": 1365,
+          "max": 7929
+        },
+        "energy": {
+          "mean": 58429.43,
+          "median": 53186.5,
+          "max": 280242
+        }
+      },
+      "free": {
+        "score": {
+          "mean": 0.13159744127490752,
+          "median": 0.12629074386177153,
+          "max": 0.28446015519379725
+        },
+        "correct": {
+          "mean": 254.87,
+          "median": 255,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1851.54,
+          "median": 1624,
+          "max": 5760
+        },
+        "energy": {
+          "mean": 62770.05,
+          "median": 56245,
+          "max": 188331
+        }
+      },
+      "outer": {
+        "score": {
+          "mean": 0.13938626202789062,
+          "median": 0.13518939030151955,
+          "max": 0.2612844242591947
+        },
+        "correct": {
+          "mean": 254.8,
+          "median": 256,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1751.99,
+          "median": 1624,
+          "max": 3835
+        },
+        "energy": {
+          "mean": 63221.54,
+          "median": 56413,
+          "max": 134608
+        }
+      }
+    },
+    "against": {
+      "free": {
+        "score": {
+          "better": 51,
+          "ties": 1,
+          "worse": 48,
+          "p": 0.8408215252256424
+        },
+        "correct": {
+          "better": 23,
+          "ties": 60,
+          "worse": 17,
+          "p": 0.42959050784338615
+        },
+        "cycles": {
+          "better": 52,
+          "ties": 16,
+          "worse": 32,
+          "p": 0.03752953363441315
+        },
+        "energy": {
+          "better": 56,
+          "ties": 4,
+          "worse": 40,
+          "p": 0.1253456971884925
+        }
+      },
+      "outer": {
+        "score": {
+          "better": 74,
+          "ties": 0,
+          "worse": 26,
+          "p": 0.0000016673626494501009
+        },
+        "correct": {
+          "better": 28,
+          "ties": 54,
+          "worse": 18,
+          "p": 0.18392482137699062
+        },
+        "cycles": {
+          "better": 49,
+          "ties": 10,
+          "worse": 41,
+          "p": 0.46079247271897117
+        },
+        "energy": {
+          "better": 55,
+          "ties": 3,
+          "worse": 42,
+          "p": 0.22287765458337636
+        }
+      }
+    }
+  },
+  "rings": {
+    "runs": 100,
+    "freeIgnoresTime": 59,
+    "methods": {
+      "core": {
+        "score": {
+          "mean": 0.13976468702781603,
+          "median": 0.13798996178630882,
+          "max": 0.2544767576055338
+        },
+        "correct": {
+          "mean": 253.44,
+          "median": 254,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1690.45,
+          "median": 1621,
+          "max": 3834
+        },
+        "energy": {
+          "mean": 59348,
+          "median": 56321.5,
+          "max": 134452
+        }
+      },
+      "free": {
+        "score": {
+          "mean": 0.14330041752671913,
+          "median": 0.14179370595451013,
+          "max": 0.25305390718306686
+        },
+        "correct": {
+          "mean": 253.52,
+          "median": 254,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 2093.38,
+          "median": 1624,
+          "max": 18972
+        },
+        "energy": {
+          "mean": 63752.57,
+          "median": 56629,
+          "max": 138774
+        }
+      },
+      "outer": {
+        "score": {
+          "mean": 0.14574325113121153,
+          "median": 0.14503718320407272,
+          "max": 0.1864255775450953
+        },
+        "correct": {
+          "mean": 254.01,
+          "median": 254,
+          "max": 256
+        },
+        "cycles": {
+          "mean": 1772.14,
+          "median": 1618,
+          "max": 3823
+        },
+        "energy": {
+          "mean": 62990.9,
+          "median": 55672,
+          "max": 133167
+        }
+      }
+    },
+    "against": {
+      "free": {
+        "score": {
+          "better": 58,
+          "ties": 0,
+          "worse": 42,
+          "p": 0.13321061920721336
+        },
+        "correct": {
+          "better": 28,
+          "ties": 36,
+          "worse": 36,
+          "p": 0.3817327947933377
+        },
+        "cycles": {
+          "better": 46,
+          "ties": 23,
+          "worse": 31,
+          "p": 0.11001559898513334
+        },
+        "energy": {
+          "better": 58,
+          "ties": 6,
+          "worse": 36,
+          "p": 0.029766410087911824
+        }
+      },
+      "outer": {
+        "score": {
+          "better": 74,
+          "ties": 0,
+          "worse": 26,
+          "p": 0.0000016673626494501009
+        },
+        "correct": {
+          "better": 26,
+          "ties": 29,
+          "worse": 45,
+          "p": 0.03192716208321237
+        },
+        "cycles": {
+          "better": 44,
+          "ties": 9,
+          "worse": 47,
+          "p": 0.8340810393049416
+        },
+        "energy": {
+          "better": 48,
+          "ties": 1,
+          "worse": 51,
+          "p": 0.8408215252256424
+        }
+      }
+    }
+  },
+  "xor": {
+    "runs": 100,
+    "freeIgnoresTime": 55,
+    "methods": {
+      "core": {
+        "score": {
+          "mean": 0.18094919135304569,
+          "median": 0.1795280734583185,
+          "max": 0.2672402585159757
+        },
+        "correct": {
+          "mean": 248.94,
+          "median": 249,
+          "max": 254
+        },
+        "cycles": {
+          "mean": 1797.06,
+          "median": 1522.5,
+          "max": 6434
+        },
+        "energy": {
+          "mean": 61829.15,
+          "median": 51524.5,
+          "max": 227758
+        }
+      },
+      "free": {
+        "score": {
+          "mean": 0.18166902565326443,
+          "median": 0.18435594098746544,
+          "max": 0.2862594704658111
+        },
+        "correct": {
+          "mean": 248.87,
+          "median": 249,
+          "max": 255
+        },
+        "cycles": {
+          "mean": 2153.64,
+          "median": 1609,
+          "max": 35183
+        },
+        "energy": {
+          "mean": 64142.54,
+          "median": 56196.5,
+          "max": 277815
+        }
+      },
+      "outer": {
+        "score": {
+          "mean": 0.17920743651956797,
+          "median": 0.17527179548494826,
+          "max": 0.28122051336222426
+        },
+        "correct": {
+          "mean": 248.74,
+          "median": 249,
+          "max": 255
+        },
+        "cycles": {
+          "mean": 1469.91,
+          "median": 1359,
+          "max": 3886
+        },
+        "energy": {
+          "mean": 52052.27,
+          "median": 47120,
+          "max": 141549
+        }
+      }
+    },
+    "against": {
+      "free": {
+        "score": {
+          "better": 49,
+          "ties": 2,
+          "worse": 49,
+          "p": 1
+        },
+        "correct": {
+          "better": 43,
+          "ties": 21,
+          "worse": 36,
+          "p": 0.499896876860327
+        },
+        "cycles": {
+          "better": 48,
+          "ties": 17,
+          "worse": 35,
+          "p": 0.18745986796619285
+        },
+        "energy": {
+          "better": 56,
+          "ties": 4,
+          "worse": 40,
+          "p": 0.1253456971884925
+        }
+      },
+      "outer": {
+        "score": {
+          "better": 49,
+          "ties": 0,
+          "worse": 51,
+          "p": 0.9204107626128214
+        },
+        "correct": {
+          "better": 42,
+          "ties": 20,
+          "worse": 38,
+          "p": 0.7375543089843226
+        },
+        "cycles": {
+          "better": 35,
+          "ties": 12,
+          "worse": 53,
+          "p": 0.06934604368506445
+        },
+        "energy": {
+          "better": 35,
+          "ties": 1,
+          "worse": 64,
+          "p": 0.004640654088434308
+        }
+      }
+    }
+  }
+}

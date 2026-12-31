@@ -1,0 +1,41 @@
+{
+  "moons": {
+    "validationWins": 16,
+    "validationTies": 0,
+    "accuracyWins": 1,
+    "accuracyTies": 27,
+    "adaptiveCorrect": 7657,
+    "fixedCorrect": 7661,
+    "adaptiveCycles": 48144,
+    "fixedCycles": 51525,
+    "adaptiveParams": 801,
+    "fixedParams": 812,
+    "policyChanged": 30
+  },
+  "rings": {
+    "validationWins": 17,
+    "validationTies": 0,
+    "accuracyWins": 1,
+    "accuracyTies": 28,
+    "adaptiveCorrect": 7640,
+    "fixedCorrect": 7640,
+    "adaptiveCycles": 53243,
+    "fixedCycles": 52226,
+    "adaptiveParams": 840,
+    "fixedParams": 807,
+    "policyChanged": 30
+  },
+  "xor": {
+    "validationWins": 19,
+    "validationTies": 0,
+    "accuracyWins": 1,
+    "accuracyTies": 26,
+    "adaptiveCorrect": 7457,
+    "fixedCorrect": 7465,
+    "adaptiveCycles": 46783,
+    "fixedCycles": 48806,
+    "adaptiveParams": 737,
+    "fixedParams": 757,
+    "policyChanged": 30
+  }
+}

@@ -1,0 +1,10 @@
+Your implementation must be fixed. Use call syntax name(arg,arg), as in NumLang. Return only two functions, full working JavaScript. Here are all corrections:
+printProgram: if tree is string return tree. Otherwise return tree[0] + '(' + tree.slice(1).map(printProgram).join(',') + ')'.
+Use const tokens=source.match(/[a-z][a-z0-9]*|\S/g) || [];
+parseExpr: consume name = tokens[index++]. If tokens[index] is NOT '(' then require inputs.includes(name), return name. Otherwise increment index to consume '('. Require ['mul','add','relu','sub'].includes(name). Parse first argument with parseExpr(). For non-relu require and consume comma then parse second argument. Require and consume ')'. Return [name,first] for relu, [name,first,second] otherwise. At top level reject leftover tokens AND reject if parsed is a string.
+emit: Do NOT compare registers or call emit to check anything. Directly after returning for string leaves, use this exact pattern BEFORE const op and operands are computed:
+if (tree[0]==='add' && Array.isArray(tree[1])) {
+  if (tree[1][0]==='mul' && isa.includes('u_ma')) tree=['u_ma', tree[1][1], tree[1][2], tree[2]];
+  else if(tree[1][0]==='relu' && isa.includes('u_ra')) tree=['u_ra',tree[1][1], tree[2]];
+}
+Then just use const op=tree[0], operands=tree.slice(1).map(emit), dest=next++; throw if dest>255; bytes.push(isa.indexOf(op),dest,...operands); return dest. Keep all other requirements.

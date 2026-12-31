@@ -1,0 +1,246 @@
+{
+  "all": {
+    "runs": 90,
+    "points": 23040,
+    "methods": {
+      "outer": {
+        "correct": 22753,
+        "cycles": 150233,
+        "energy": 5346599,
+        "parameters": 2382,
+        "score": 13.786626812183805
+      },
+      "frozen": {
+        "correct": 22758,
+        "cycles": 154912,
+        "energy": 5504706,
+        "parameters": 2453,
+        "score": 13.848293753040435
+      },
+      "adaptive": {
+        "correct": 22754,
+        "cycles": 148170,
+        "energy": 5355687,
+        "parameters": 2378,
+        "score": 13.812407042304958
+      },
+      "fixed": {
+        "correct": 22766,
+        "cycles": 152557,
+        "energy": 5335076,
+        "parameters": 2376,
+        "score": 13.848998248358843
+      }
+    },
+    "against": {
+      "frozen": {
+        "wins": 54,
+        "ties": 2,
+        "losses": 34,
+        "accuracyWins": 4,
+        "accuracyTies": 79,
+        "accuracyLosses": 7
+      },
+      "adaptive": {
+        "wins": 46,
+        "ties": 2,
+        "losses": 42,
+        "accuracyWins": 7,
+        "accuracyTies": 76,
+        "accuracyLosses": 7
+      },
+      "fixed": {
+        "wins": 49,
+        "ties": 1,
+        "losses": 40,
+        "accuracyWins": 4,
+        "accuracyTies": 79,
+        "accuracyLosses": 7
+      }
+    },
+    "usedModifiedRewriter": 90
+  },
+  "moons": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "outer": {
+        "correct": 7657,
+        "cycles": 51980,
+        "energy": 1842395,
+        "parameters": 820,
+        "score": 3.990511870608889
+      },
+      "frozen": {
+        "correct": 7660,
+        "cycles": 53621,
+        "energy": 1860198,
+        "parameters": 828,
+        "score": 4.03342644995144
+      },
+      "adaptive": {
+        "correct": 7657,
+        "cycles": 48144,
+        "energy": 1801898,
+        "parameters": 801,
+        "score": 4.003185738523165
+      },
+      "fixed": {
+        "correct": 7661,
+        "cycles": 51525,
+        "energy": 1824571,
+        "parameters": 812,
+        "score": 3.9972152368508342
+      }
+    },
+    "against": {
+      "frozen": {
+        "wins": 19,
+        "ties": 0,
+        "losses": 11,
+        "accuracyWins": 0,
+        "accuracyTies": 28,
+        "accuracyLosses": 2
+      },
+      "adaptive": {
+        "wins": 15,
+        "ties": 0,
+        "losses": 15,
+        "accuracyWins": 1,
+        "accuracyTies": 27,
+        "accuracyLosses": 2
+      },
+      "fixed": {
+        "wins": 16,
+        "ties": 1,
+        "losses": 13,
+        "accuracyWins": 0,
+        "accuracyTies": 28,
+        "accuracyLosses": 2
+      }
+    },
+    "usedModifiedRewriter": 30
+  },
+  "rings": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "outer": {
+        "correct": 7633,
+        "cycles": 52561,
+        "energy": 1845370,
+        "parameters": 821,
+        "score": 4.429967510029125
+      },
+      "frozen": {
+        "correct": 7639,
+        "cycles": 55024,
+        "energy": 1962868,
+        "parameters": 873,
+        "score": 4.424962074793991
+      },
+      "adaptive": {
+        "correct": 7640,
+        "cycles": 53243,
+        "energy": 1904893,
+        "parameters": 840,
+        "score": 4.438647605336608
+      },
+      "fixed": {
+        "correct": 7640,
+        "cycles": 52226,
+        "energy": 1817229,
+        "parameters": 807,
+        "score": 4.425158684927364
+      }
+    },
+    "against": {
+      "frozen": {
+        "wins": 17,
+        "ties": 0,
+        "losses": 13,
+        "accuracyWins": 2,
+        "accuracyTies": 24,
+        "accuracyLosses": 4
+      },
+      "adaptive": {
+        "wins": 14,
+        "ties": 2,
+        "losses": 14,
+        "accuracyWins": 1,
+        "accuracyTies": 27,
+        "accuracyLosses": 2
+      },
+      "fixed": {
+        "wins": 16,
+        "ties": 0,
+        "losses": 14,
+        "accuracyWins": 1,
+        "accuracyTies": 26,
+        "accuracyLosses": 3
+      }
+    },
+    "usedModifiedRewriter": 30
+  },
+  "xor": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "outer": {
+        "correct": 7463,
+        "cycles": 45692,
+        "energy": 1658834,
+        "parameters": 741,
+        "score": 5.366147431545794
+      },
+      "frozen": {
+        "correct": 7459,
+        "cycles": 46267,
+        "energy": 1681640,
+        "parameters": 752,
+        "score": 5.389905228295011
+      },
+      "adaptive": {
+        "correct": 7457,
+        "cycles": 46783,
+        "energy": 1648896,
+        "parameters": 737,
+        "score": 5.37057369844518
+      },
+      "fixed": {
+        "correct": 7465,
+        "cycles": 48806,
+        "energy": 1693276,
+        "parameters": 757,
+        "score": 5.426624326580644
+      }
+    },
+    "against": {
+      "frozen": {
+        "wins": 18,
+        "ties": 2,
+        "losses": 10,
+        "accuracyWins": 2,
+        "accuracyTies": 27,
+        "accuracyLosses": 1
+      },
+      "adaptive": {
+        "wins": 17,
+        "ties": 0,
+        "losses": 13,
+        "accuracyWins": 5,
+        "accuracyTies": 22,
+        "accuracyLosses": 3
+      },
+      "fixed": {
+        "wins": 17,
+        "ties": 0,
+        "losses": 13,
+        "accuracyWins": 3,
+        "accuracyTies": 25,
+        "accuracyLosses": 2
+      }
+    },
+    "usedModifiedRewriter": 30
+  }
+}

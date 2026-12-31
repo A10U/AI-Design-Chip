@@ -1,0 +1,137 @@
+```javascript
+// Language Name: NumLang
+// Rationale: A compact, compositional neural arithmetic language designed for efficient compilation to Silica virtual machine instructions.
+// Grammar:
+// <expr> ::= <num> | <var> | <op> '(' <expr> ',' <expr> ')'
+// <op> ::= 'mul' | 'add' | 'sub' | 'relu'
+// <num> ::= integer literal
+// <var> ::= identifier (lowercase letter followed by zero or more lowercase letters or digits)
+// Sample Programs:
+// mul(add(x0, w0), relu(sub(b, s)))
+// relu(mul(x1, add(x2, x3)))
+// Compilation Strategy:
+// - Parse the source code into an abstract syntax tree (AST).
+// - Traverse the AST to generate a sequence of Silica virtual machine instructions.
+// - Optimize the instruction sequence by using fused opcodes ('u_ma', 'u_ra') when available.
+// - Ensure that the final instruction is the result of the entire expression.
+// - Handle errors for invalid programs, such as missing arguments, unknown variables, extra tokens, and empty programs.
+
+// Function to compile the source code to Silica virtual machine instructions
+function compile(source, inputs, isa) {
+    // Define the grammar rules
+    const grammar = {
+        expr: ['num', 'var', 'op', '(', 'expr', ',', 'expr', ')'],
+        op: ['mul', 'add', 'sub', 'relu'],
+        num: /\d+/,
+        var: /[a-z][a-z0-9]*/
+    };
+
+    // Parse the source code into an AST
+    function parse(source) {
+        const tokens = source.split(' ');
+        let pos = 0;
+
+        function parseExpr() {
+            if (tokens[pos].match(grammar.num)) {
+                return { type: 'num', value: parseInt(tokens[pos++], 10) };
+            } else if (tokens[pos].match(grammar.var)) {
+                return { type: 'var', name: tokens[pos++] };
+            } else if (tokens[pos] in grammar.op) {
+                const op = tokens[pos++];
+                const left = parseExpr();
+                const right = parseExpr();
+                return { type: 'op', name: op, left, right };
+            } else {
+                throw new Error('Invalid program');
+            }
+        }
+
+        return parseExpr();
+    }
+
+    // Generate Silica virtual machine instructions from the AST
+    function generateInstructions(ast, inputs) {
+        const registers = inputs.length;
+        const instructions = [];
+
+        function generateInstruction(node) {
+            if (node.type === 'num') {
+                instructions.push([0, registers++, node.value]);
+            } else if (node.type === 'var') {
+                instructions.push([0, registers++, inputs.indexOf(node.name)]);
+            } else if (node.type === 'op') {
+                const dest = registers++;
+                const left = generateInstruction(node.left);
+                const right = generateInstruction(node.right);
+                if (node.name === 'mul') {
+                    instructions.push([0, dest, left, right]);
+                } else if (node.name === 'add') {
+                    instructions.push([1, dest, left, right]);
+                } else if (node.name === 'sub') {
+                    instructions.push([2, dest, left, right]);
+                } else if (node.name === 'relu') {
+                    instructions.push([3, dest, left]);
+                }
+            } else {
+                throw new Error('Invalid program');
+            }
+            return dest;
+        }
+
+        const result = generateInstruction(ast);
+        instructions.push([0, registers++, result]);
+        return instructions.slice(0, -1);
+    }
+
+    // Optimize the instruction sequence
+    function optimizeInstructions(instructions, isa) {
+        const fusedOps = isa.filter(op => op.startsWith('u_'));
+        for (let i = 0; i < instructions.length - 1; i++) {
+            const op = instructions[i][0];
+            const dest = instructions[i][1];
+            const left = instructions[i][2];
+            const right = instructions[i][3];
+            if (fusedOps.includes('u_ma') && op === 0 && i + 1 < instructions.length && instructions[i + 1][0] === 1) {
+                const nextDest = instructions[i + 1][1];
+                const nextLeft = instructions[i + 1][2];
+                const nextRight = instructions[i + 1][3];
+                instructions.splice(i, 2, [4, dest, left, right, nextLeft, nextRight]);
+                i--;
+            } else if (fusedOps.includes('u_ra') && op === 3 && i + 1 < instructions.length && instructions[i + 1][0] === 1) {
+                const nextDest = instructions[i + 1][1];
+                const nextLeft = instructions[i + 1][2];
+                const nextRight = instructions[i + 1][3];
+                instructions.splice(i, 2, [5, dest, left, nextLeft, nextRight]);
+                i--;
+            }
+        }
+        return instructions;
+    }
+
+    // Parse the source code
+    const ast = parse(source);
+    // Generate Silica virtual machine instructions
+    let instructions = generateInstructions(ast, inputs);
+    // Optimize the instruction sequence
+    instructions = optimizeInstructions(instructions, isa);
+    // Return the instruction sequence
+    return instructions;
+}
+
+// Function to print the source code for a given nested formula
+function printProgram(tree) {
+    function printNode(node) {
+        if (node.type === 'num') {
+            return node.value.toString();
+        } else if (node.type === 'var') {
+            return node.name;
+        } else if (node.type === 'op') {
+            return node.name + '(' + printNode(node.left) + ', ' + printNode(node.right) + ')';
+        } else {
+            throw new Error('Invalid program');
+        }
+    }
+
+    return printNode(tree);
+}
+```

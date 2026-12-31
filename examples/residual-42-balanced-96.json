@@ -1,0 +1,1491 @@
+{
+  "config": {
+    "task": "residual",
+    "budget": 96,
+    "goal": "balanced",
+    "seed": 42,
+    "generations": 40,
+    "population": 24
+  },
+  "batch": 256,
+  "inputs": [
+    "b",
+    "s",
+    "w0",
+    "w1",
+    "w2",
+    "w3",
+    "x0",
+    "x1",
+    "x2",
+    "x3"
+  ],
+  "formula": "ReLU(x · w + b) + s",
+  "selected": {
+    "gen": 40,
+    "tried": 767,
+    "rejected": 97,
+    "best": {
+      "g": {
+        "lanes": 8,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "hw": false
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": false
+          }
+        ]
+      },
+      "rules": [
+        {
+          "name": "mul",
+          "pat": [
+            "mul",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a × b)"
+        },
+        {
+          "name": "add",
+          "pat": [
+            "add",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a + b)"
+        },
+        {
+          "name": "sub",
+          "pat": [
+            "sub",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a − b)"
+        },
+        {
+          "name": "relu",
+          "pat": [
+            "relu",
+            null
+          ],
+          "kind": "base",
+          "arity": 1,
+          "expr": "relu(a)"
+        },
+        {
+          "name": "u_ra",
+          "pat": [
+            "add",
+            [
+              "relu",
+              null
+            ],
+            null
+          ],
+          "kind": "hardware",
+          "arity": 2,
+          "expr": "(relu(a) + b)"
+        },
+        {
+          "name": "u_ma",
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "kind": "hardware",
+          "arity": 3,
+          "expr": "((a × b) + c)"
+        },
+        {
+          "name": "f_maaa",
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ]
+          ],
+          "kind": "macro",
+          "arity": 5,
+          "expr": "((a × b) + (c + (d + e)))"
+        },
+        {
+          "name": "f_mmaa",
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "kind": "macro",
+          "arity": 5,
+          "expr": "((a × b) + ((c × d) + e))"
+        }
+      ],
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = u_ra(r1, s)",
+      "program": {
+        "ops": [
+          {
+            "name": "mul",
+            "pat": [
+              "mul",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a × b)"
+          },
+          {
+            "name": "add",
+            "pat": [
+              "add",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a + b)"
+          },
+          {
+            "name": "sub",
+            "pat": [
+              "sub",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a − b)"
+          },
+          {
+            "name": "relu",
+            "pat": [
+              "relu",
+              null
+            ],
+            "kind": "base",
+            "arity": 1,
+            "expr": "relu(a)"
+          },
+          {
+            "name": "u_ra",
+            "pat": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "kind": "hardware",
+            "arity": 2,
+            "expr": "(relu(a) + b)"
+          },
+          {
+            "name": "u_ma",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "kind": "hardware",
+            "arity": 3,
+            "expr": "((a × b) + c)"
+          }
+        ],
+        "code": [
+          {
+            "dest": "r0",
+            "name": "u_ma",
+            "args": [
+              "x0",
+              "w0",
+              "b"
+            ]
+          },
+          {
+            "dest": "r1",
+            "name": "u_ma",
+            "args": [
+              "x1",
+              "w1",
+              "r0"
+            ]
+          },
+          {
+            "dest": "r2",
+            "name": "u_ma",
+            "args": [
+              "x2",
+              "w2",
+              "r1"
+            ]
+          },
+          {
+            "dest": "r3",
+            "name": "u_ma",
+            "args": [
+              "x3",
+              "w3",
+              "r2"
+            ]
+          },
+          {
+            "dest": "y",
+            "name": "u_ra",
+            "args": [
+              "r3",
+              "s"
+            ]
+          }
+        ],
+        "bytes": [
+          5,
+          10,
+          6,
+          2,
+          0,
+          5,
+          11,
+          7,
+          3,
+          10,
+          5,
+          12,
+          8,
+          4,
+          11,
+          5,
+          13,
+          9,
+          5,
+          12,
+          4,
+          14,
+          13,
+          1
+        ]
+      },
+      "cost": {
+        "area": 86,
+        "cycles": 357,
+        "energy": 12634,
+        "spills": 0,
+        "math": 5,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "score": -2.007145215874902,
+      "training": 24,
+      "key": "8/8/1/1/1add(relu(_),_)/1add(mul(_,_),_)/0add(mul(_,_),add(_,add(_,_)))/0add(mul(_,_),add(mul(_,_),_))"
+    }
+  },
+  "audit": {
+    "passed": 256,
+    "total": 256,
+    "example": {
+      "input": {
+        "b": -8,
+        "s": 1,
+        "w0": -7,
+        "w1": 5,
+        "w2": -4,
+        "w3": -4,
+        "x0": -2,
+        "x1": 6,
+        "x2": 8,
+        "x3": 4
+      },
+      "expected": 1,
+      "actual": 1
+    }
+  },
+  "control": {
+    "g": {
+      "lanes": 8,
+      "banks": 16,
+      "regs": 2,
+      "overlap": true,
+      "rules": []
+    },
+    "rules": [
+      {
+        "name": "mul",
+        "pat": [
+          "mul",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a × b)"
+      },
+      {
+        "name": "add",
+        "pat": [
+          "add",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a + b)"
+      },
+      {
+        "name": "sub",
+        "pat": [
+          "sub",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a − b)"
+      },
+      {
+        "name": "relu",
+        "pat": [
+          "relu",
+          null
+        ],
+        "kind": "base",
+        "arity": 1,
+        "expr": "relu(a)"
+      }
+    ],
+    "source": "r0 = mul(x3, w3)\nr1 = mul(x2, w2)\nr2 = mul(x1, w1)\nr3 = mul(x0, w0)\nr4 = add(r3, b)\nr5 = add(r2, r4)\nr6 = add(r1, r5)\nr7 = add(r0, r6)\nr8 = relu(r7)\ny = add(r8, s)",
+    "program": {
+      "ops": [
+        {
+          "name": "mul",
+          "pat": [
+            "mul",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a × b)"
+        },
+        {
+          "name": "add",
+          "pat": [
+            "add",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a + b)"
+        },
+        {
+          "name": "sub",
+          "pat": [
+            "sub",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a − b)"
+        },
+        {
+          "name": "relu",
+          "pat": [
+            "relu",
+            null
+          ],
+          "kind": "base",
+          "arity": 1,
+          "expr": "relu(a)"
+        }
+      ],
+      "code": [
+        {
+          "dest": "r0",
+          "name": "mul",
+          "args": [
+            "x3",
+            "w3"
+          ]
+        },
+        {
+          "dest": "r1",
+          "name": "mul",
+          "args": [
+            "x2",
+            "w2"
+          ]
+        },
+        {
+          "dest": "r2",
+          "name": "mul",
+          "args": [
+            "x1",
+            "w1"
+          ]
+        },
+        {
+          "dest": "r3",
+          "name": "mul",
+          "args": [
+            "x0",
+            "w0"
+          ]
+        },
+        {
+          "dest": "r4",
+          "name": "add",
+          "args": [
+            "r3",
+            "b"
+          ]
+        },
+        {
+          "dest": "r5",
+          "name": "add",
+          "args": [
+            "r2",
+            "r4"
+          ]
+        },
+        {
+          "dest": "r6",
+          "name": "add",
+          "args": [
+            "r1",
+            "r5"
+          ]
+        },
+        {
+          "dest": "r7",
+          "name": "add",
+          "args": [
+            "r0",
+            "r6"
+          ]
+        },
+        {
+          "dest": "r8",
+          "name": "relu",
+          "args": [
+            "r7"
+          ]
+        },
+        {
+          "dest": "y",
+          "name": "add",
+          "args": [
+            "r8",
+            "s"
+          ]
+        }
+      ],
+      "bytes": [
+        0,
+        10,
+        9,
+        5,
+        0,
+        11,
+        8,
+        4,
+        0,
+        12,
+        7,
+        3,
+        0,
+        13,
+        6,
+        2,
+        1,
+        14,
+        13,
+        0,
+        1,
+        15,
+        12,
+        14,
+        1,
+        16,
+        11,
+        15,
+        1,
+        17,
+        10,
+        16,
+        3,
+        18,
+        17,
+        1,
+        19,
+        18,
+        1
+      ]
+    },
+    "cost": {
+      "area": 94,
+      "cycles": 330,
+      "energy": 19914,
+      "spills": 4,
+      "math": 10,
+      "mem": 10,
+      "reads": 14,
+      "writes": 5
+    },
+    "score": -1.8639957944116996
+  },
+  "matched": {
+    "g": {
+      "lanes": 8,
+      "banks": 8,
+      "regs": 4,
+      "overlap": true,
+      "rules": []
+    },
+    "rules": [
+      {
+        "name": "mul",
+        "pat": [
+          "mul",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a × b)"
+      },
+      {
+        "name": "add",
+        "pat": [
+          "add",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a + b)"
+      },
+      {
+        "name": "sub",
+        "pat": [
+          "sub",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a − b)"
+      },
+      {
+        "name": "relu",
+        "pat": [
+          "relu",
+          null
+        ],
+        "kind": "base",
+        "arity": 1,
+        "expr": "relu(a)"
+      }
+    ],
+    "source": "r0 = mul(x3, w3)\nr1 = mul(x2, w2)\nr2 = mul(x1, w1)\nr3 = mul(x0, w0)\nr4 = add(r3, b)\nr5 = add(r2, r4)\nr6 = add(r1, r5)\nr7 = add(r0, r6)\nr8 = relu(r7)\ny = add(r8, s)",
+    "program": {
+      "ops": [
+        {
+          "name": "mul",
+          "pat": [
+            "mul",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a × b)"
+        },
+        {
+          "name": "add",
+          "pat": [
+            "add",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a + b)"
+        },
+        {
+          "name": "sub",
+          "pat": [
+            "sub",
+            null,
+            null
+          ],
+          "kind": "base",
+          "arity": 2,
+          "expr": "(a − b)"
+        },
+        {
+          "name": "relu",
+          "pat": [
+            "relu",
+            null
+          ],
+          "kind": "base",
+          "arity": 1,
+          "expr": "relu(a)"
+        }
+      ],
+      "code": [
+        {
+          "dest": "r0",
+          "name": "mul",
+          "args": [
+            "x3",
+            "w3"
+          ]
+        },
+        {
+          "dest": "r1",
+          "name": "mul",
+          "args": [
+            "x2",
+            "w2"
+          ]
+        },
+        {
+          "dest": "r2",
+          "name": "mul",
+          "args": [
+            "x1",
+            "w1"
+          ]
+        },
+        {
+          "dest": "r3",
+          "name": "mul",
+          "args": [
+            "x0",
+            "w0"
+          ]
+        },
+        {
+          "dest": "r4",
+          "name": "add",
+          "args": [
+            "r3",
+            "b"
+          ]
+        },
+        {
+          "dest": "r5",
+          "name": "add",
+          "args": [
+            "r2",
+            "r4"
+          ]
+        },
+        {
+          "dest": "r6",
+          "name": "add",
+          "args": [
+            "r1",
+            "r5"
+          ]
+        },
+        {
+          "dest": "r7",
+          "name": "add",
+          "args": [
+            "r0",
+            "r6"
+          ]
+        },
+        {
+          "dest": "r8",
+          "name": "relu",
+          "args": [
+            "r7"
+          ]
+        },
+        {
+          "dest": "y",
+          "name": "add",
+          "args": [
+            "r8",
+            "s"
+          ]
+        }
+      ],
+      "bytes": [
+        0,
+        10,
+        9,
+        5,
+        0,
+        11,
+        8,
+        4,
+        0,
+        12,
+        7,
+        3,
+        0,
+        13,
+        6,
+        2,
+        1,
+        14,
+        13,
+        0,
+        1,
+        15,
+        12,
+        14,
+        1,
+        16,
+        11,
+        15,
+        1,
+        17,
+        10,
+        16,
+        3,
+        18,
+        17,
+        1,
+        19,
+        18,
+        1
+      ]
+    },
+    "cost": {
+      "area": 78,
+      "cycles": 362,
+      "energy": 13374,
+      "spills": 0,
+      "math": 10,
+      "mem": 11,
+      "reads": 10,
+      "writes": 1
+    },
+    "score": -1.955672256370766
+  },
+  "history": [
+    {
+      "gen": 0,
+      "score": 0.0032552083333333335,
+      "cost": {
+        "area": 12.5,
+        "cycles": 8448,
+        "energy": 24506,
+        "spills": 6,
+        "math": 10,
+        "mem": 23,
+        "reads": 16,
+        "writes": 7
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x2, w2)\nr2 = mul(x1, w1)\nr3 = mul(x0, w0)\nr4 = add(r3, b)\nr5 = add(r2, r4)\nr6 = add(r1, r5)\nr7 = add(r0, r6)\nr8 = relu(r7)\ny = add(r8, s)"
+    },
+    {
+      "gen": 1,
+      "score": -0.46247240554573543,
+      "cost": {
+        "area": 57.5,
+        "cycles": 3072,
+        "energy": 31606,
+        "spills": 6,
+        "math": 10,
+        "mem": 2,
+        "reads": 16,
+        "writes": 7
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x2, w2)\nr2 = mul(x1, w1)\nr3 = mul(x0, w0)\nr4 = add(r3, b)\nr5 = add(r2, r4)\nr6 = add(r1, r5)\nr7 = add(r0, r6)\nr8 = relu(r7)\ny = add(r8, s)"
+    },
+    {
+      "gen": 2,
+      "score": -0.5850300762724026,
+      "cost": {
+        "area": 65.5,
+        "cycles": 2562,
+        "energy": 30258,
+        "spills": 6,
+        "math": 10,
+        "mem": 2,
+        "reads": 16,
+        "writes": 7
+      },
+      "source": "r0 = mul(x2, w2)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\nr4 = add(r1, r3)\nr5 = add(r0, r4)\nr6 = f_mar(x3, w3, r5)\ny = add(r6, s)"
+    },
+    {
+      "gen": 3,
+      "score": -0.8806941542940326,
+      "cost": {
+        "area": 46,
+        "cycles": 1792,
+        "energy": 23989,
+        "spills": 6,
+        "math": 10,
+        "mem": 46,
+        "reads": 16,
+        "writes": 7
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x0, w0)\nr2 = add(r1, b)\nr3 = f_mmaaar(r0, x2, w2, x1, w1, r2)\ny = add(r3, s)"
+    },
+    {
+      "gen": 4,
+      "score": -1.484370410388665,
+      "cost": {
+        "area": 86,
+        "cycles": 640,
+        "energy": 20995,
+        "spills": 4,
+        "math": 10,
+        "mem": 10,
+        "reads": 14,
+        "writes": 5
+      },
+      "source": "r0 = mul(x2, w2)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\nr4 = add(r1, r3)\nr5 = add(r0, r4)\nr6 = f_mar(x3, w3, r5)\ny = add(r6, s)"
+    },
+    {
+      "gen": 5,
+      "score": -1.8833333893626711,
+      "cost": {
+        "area": 94,
+        "cycles": 330,
+        "energy": 19914,
+        "spills": 4,
+        "math": 10,
+        "mem": 10,
+        "reads": 14,
+        "writes": 5
+      },
+      "source": "r0 = mul(x1, w1)\nr1 = mul(x0, w0)\nr2 = add(r1, b)\nr3 = f_mmaaar(x3, w3, x2, w2, r0, r2)\ny = add(r3, s)"
+    },
+    {
+      "gen": 6,
+      "score": -1.8833333893626711,
+      "cost": {
+        "area": 94,
+        "cycles": 330,
+        "energy": 19914,
+        "spills": 4,
+        "math": 10,
+        "mem": 10,
+        "reads": 14,
+        "writes": 5
+      },
+      "source": "r0 = mul(x1, w1)\nr1 = mul(x0, w0)\nr2 = add(r1, b)\nr3 = f_mmaaar(x3, w3, x2, w2, r0, r2)\ny = add(r3, s)"
+    },
+    {
+      "gen": 7,
+      "score": -1.9725481186283973,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 8,
+      "score": -1.9725481186283973,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 9,
+      "score": -1.9815175024780538,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 10,
+      "score": -1.9815175024780538,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 11,
+      "score": -1.9815175024780538,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 12,
+      "score": -1.9815175024780538,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = mul(x3, w3)\nr1 = mul(x1, w1)\nr2 = mul(x0, w0)\nr3 = add(r2, b)\ny = f_maaara(r0, x2, w2, r1, r3, s)"
+    },
+    {
+      "gen": 13,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 14,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 15,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 16,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 17,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 18,
+      "score": -1.9864098563303203,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 19,
+      "score": -1.9923939533769361,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 20,
+      "score": -1.9923939533769361,
+      "cost": {
+        "area": 78,
+        "cycles": 362,
+        "energy": 13374,
+        "spills": 0,
+        "math": 10,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 21,
+      "score": -2.0031587758794602,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 22,
+      "score": -2.0031587758794602,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\nr2 = relu(r1)\ny = add(r2, s)"
+    },
+    {
+      "gen": 23,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 24,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 25,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 26,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 27,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 28,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 29,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 30,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 31,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 32,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 33,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 34,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 35,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 36,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 37,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 38,
+      "score": -2.00677930320651,
+      "cost": {
+        "area": 90,
+        "cycles": 358,
+        "energy": 12810,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = f_ra(r1, s)"
+    },
+    {
+      "gen": 39,
+      "score": -2.007145215874902,
+      "cost": {
+        "area": 86,
+        "cycles": 357,
+        "energy": 12634,
+        "spills": 0,
+        "math": 5,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = u_ra(r1, s)"
+    },
+    {
+      "gen": 40,
+      "score": -2.007145215874902,
+      "cost": {
+        "area": 86,
+        "cycles": 357,
+        "energy": 12634,
+        "spills": 0,
+        "math": 5,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      },
+      "source": "r0 = f_mmaa(x1, w1, x0, w0, b)\nr1 = f_mmaa(x3, w3, x2, w2, r0)\ny = u_ra(r1, s)"
+    }
+  ]
+}

@@ -1,0 +1,4440 @@
+{
+  "format": "silica-meta-v1",
+  "config": {
+    "dataset": "moons",
+    "seed": 42,
+    "rounds": 16,
+    "epochs": 32,
+    "budget": 96
+  },
+  "round": 16,
+  "attemptsPerMethod": 264,
+  "adaptive": {
+    "test": {
+      "matches": 256,
+      "correct": 256,
+      "total": 256,
+      "accuracy": 1
+    },
+    "validation": {
+      "correct": 95,
+      "total": 96,
+      "accuracy": 0.9895833333333334,
+      "loss": 0.06713783152363804
+    },
+    "score": 0.1472354587461527,
+    "strategy": {
+      "selection": "elite",
+      "pressure": 2,
+      "cross": 0.35,
+      "edits": [
+        "compiler",
+        "language",
+        "language",
+        "hardware",
+        "width",
+        "language",
+        "language",
+        "fuse",
+        "hardware",
+        "hardware",
+        "language",
+        "rate"
+      ],
+      "steps": 2
+    },
+    "genome": {
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "language": [
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            [
+              "add",
+              null,
+              null
+            ]
+          ],
+          "style": "post"
+        },
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "style": "post"
+        },
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "style": "call"
+        },
+        {
+          "pat": [
+            "relu",
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "style": "post"
+        }
+      ],
+      "compiler": [
+        {
+          "action": "lower",
+          "target": [
+            "relu",
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "from": [
+            "relu",
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "bind": [
+            0,
+            1,
+            2
+          ],
+          "inside": false
+        },
+        {
+          "action": "lower",
+          "target": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "from": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "bind": [
+            0,
+            1,
+            2
+          ],
+          "inside": true
+        },
+        {
+          "action": "reuse"
+        },
+        {
+          "action": "schedule",
+          "order": "heavy"
+        }
+      ]
+    },
+    "network": {
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "learning": [
+        0.867600119225184,
+        0.6768874029167216,
+        0.6303308652045727,
+        0.606997060473241,
+        0.5736341175977764,
+        0.5303741320544658,
+        0.4812355445370389,
+        0.44308191036510336,
+        0.4070799995131003,
+        0.37498181328422453,
+        0.3457652103004673,
+        0.32042724347065893,
+        0.2993451125215408,
+        0.27998627341098214,
+        0.262071556969899,
+        0.24359562634450863,
+        0.22604542234655137,
+        0.21042098180032023,
+        0.19704088282594262,
+        0.1898496426090319,
+        0.17658469058907394,
+        0.16928679268940702,
+        0.1590909144319593,
+        0.1493858225382572,
+        0.1406116211284742,
+        0.12961870142198725,
+        0.11797459358091528,
+        0.10219866249298422,
+        0.08976295510165189,
+        0.07999177077051277,
+        0.07098475567535983,
+        0.06544657617326279
+      ],
+      "weights": [
+        [
+          {
+            "w": [
+              43,
+              40
+            ],
+            "bias": 2259
+          },
+          {
+            "w": [
+              -56,
+              14
+            ],
+            "bias": -4113
+          },
+          {
+            "w": [
+              64,
+              -2
+            ],
+            "bias": -4514
+          }
+        ],
+        [
+          {
+            "w": [
+              -34,
+              -42,
+              54
+            ],
+            "bias": 77934
+          }
+        ]
+      ],
+      "count": 13,
+      "inputScale": 128,
+      "weightScale": 16,
+      "scale": 32768
+    },
+    "deployment": {
+      "spec": {
+        "grammar": [
+          {
+            "name": "maa",
+            "style": "post",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "arity": 4
+          },
+          {
+            "name": "ma",
+            "style": "post",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "arity": 3
+          },
+          {
+            "name": "mmaa",
+            "style": "call",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "arity": 5
+          },
+          {
+            "name": "mar",
+            "style": "post",
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "arity": 3
+          }
+        ],
+        "passes": [
+          {
+            "action": "lower",
+            "from": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "to": "u_mar",
+            "inside": false
+          },
+          {
+            "action": "lower",
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "to": "u_ma",
+            "inside": true
+          },
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          }
+        ],
+        "ops": [
+          {
+            "name": "mul",
+            "pat": [
+              "mul",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a × b)"
+          },
+          {
+            "name": "add",
+            "pat": [
+              "add",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a + b)"
+          },
+          {
+            "name": "sub",
+            "pat": [
+              "sub",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a − b)"
+          },
+          {
+            "name": "relu",
+            "pat": [
+              "relu",
+              null
+            ],
+            "kind": "base",
+            "arity": 1,
+            "expr": "relu(a)"
+          },
+          {
+            "name": "u_ma",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "kind": "hardware",
+            "arity": 3,
+            "expr": "((a × b) + c)"
+          },
+          {
+            "name": "u_mar",
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "kind": "hardware",
+            "arity": 3,
+            "expr": "relu(((a × b) + c))"
+          }
+        ],
+        "hardware": {
+          "lanes": 4,
+          "banks": 8,
+          "regs": 1,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            },
+            {
+              "pat": [
+                "relu",
+                [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ]
+              ],
+              "hw": true
+            }
+          ]
+        }
+      },
+      "kernels": [
+        {
+          "inputs": [
+            "b",
+            "x0",
+            "w0",
+            "x1",
+            "w1"
+          ],
+          "source": "{x1 w1 {x0 w0 b}ma}mar",
+          "program": {
+            "bytes": [
+              4,
+              5,
+              1,
+              2,
+              0,
+              5,
+              6,
+              3,
+              4,
+              5
+            ],
+            "ops": [
+              {
+                "name": "mul",
+                "pat": [
+                  "mul",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a × b)"
+              },
+              {
+                "name": "add",
+                "pat": [
+                  "add",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a + b)"
+              },
+              {
+                "name": "sub",
+                "pat": [
+                  "sub",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a − b)"
+              },
+              {
+                "name": "relu",
+                "pat": [
+                  "relu",
+                  null
+                ],
+                "kind": "base",
+                "arity": 1,
+                "expr": "relu(a)"
+              },
+              {
+                "name": "u_ma",
+                "pat": [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "((a × b) + c)"
+              },
+              {
+                "name": "u_mar",
+                "pat": [
+                  "relu",
+                  [
+                    "add",
+                    [
+                      "mul",
+                      null,
+                      null
+                    ],
+                    null
+                  ]
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "relu(((a × b) + c))"
+              }
+            ],
+            "code": [
+              {
+                "dest": "r0",
+                "name": "u_ma",
+                "args": [
+                  "x0",
+                  "w0",
+                  "b"
+                ]
+              },
+              {
+                "dest": "y",
+                "name": "u_mar",
+                "args": [
+                  "x1",
+                  "w1",
+                  "r0"
+                ]
+              }
+            ],
+            "trace": [
+              {
+                "offset": 0,
+                "dest": 5,
+                "op": "u_ma",
+                "args": [
+                  1,
+                  2,
+                  0
+                ],
+                "hex": "04 05 01 02 00"
+              },
+              {
+                "offset": 5,
+                "dest": 6,
+                "op": "u_mar",
+                "args": [
+                  3,
+                  4,
+                  5
+                ],
+                "hex": "05 06 03 04 05"
+              }
+            ]
+          },
+          "outputs": 3
+        },
+        {
+          "inputs": [
+            "b",
+            "x0",
+            "w0",
+            "x1",
+            "w1",
+            "x2",
+            "w2"
+          ],
+          "source": "{x2 w2 mmaa(x1,w1,x0,w0,b)}ma",
+          "program": {
+            "bytes": [
+              4,
+              7,
+              1,
+              2,
+              0,
+              4,
+              8,
+              3,
+              4,
+              7,
+              4,
+              9,
+              5,
+              6,
+              8
+            ],
+            "ops": [
+              {
+                "name": "mul",
+                "pat": [
+                  "mul",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a × b)"
+              },
+              {
+                "name": "add",
+                "pat": [
+                  "add",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a + b)"
+              },
+              {
+                "name": "sub",
+                "pat": [
+                  "sub",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a − b)"
+              },
+              {
+                "name": "relu",
+                "pat": [
+                  "relu",
+                  null
+                ],
+                "kind": "base",
+                "arity": 1,
+                "expr": "relu(a)"
+              },
+              {
+                "name": "u_ma",
+                "pat": [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "((a × b) + c)"
+              },
+              {
+                "name": "u_mar",
+                "pat": [
+                  "relu",
+                  [
+                    "add",
+                    [
+                      "mul",
+                      null,
+                      null
+                    ],
+                    null
+                  ]
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "relu(((a × b) + c))"
+              }
+            ],
+            "code": [
+              {
+                "dest": "r0",
+                "name": "u_ma",
+                "args": [
+                  "x0",
+                  "w0",
+                  "b"
+                ]
+              },
+              {
+                "dest": "r1",
+                "name": "u_ma",
+                "args": [
+                  "x1",
+                  "w1",
+                  "r0"
+                ]
+              },
+              {
+                "dest": "y",
+                "name": "u_ma",
+                "args": [
+                  "x2",
+                  "w2",
+                  "r1"
+                ]
+              }
+            ],
+            "trace": [
+              {
+                "offset": 0,
+                "dest": 7,
+                "op": "u_ma",
+                "args": [
+                  1,
+                  2,
+                  0
+                ],
+                "hex": "04 07 01 02 00"
+              },
+              {
+                "offset": 5,
+                "dest": 8,
+                "op": "u_ma",
+                "args": [
+                  3,
+                  4,
+                  7
+                ],
+                "hex": "04 08 03 04 07"
+              },
+              {
+                "offset": 10,
+                "dest": 9,
+                "op": "u_ma",
+                "args": [
+                  5,
+                  6,
+                  8
+                ],
+                "hex": "04 09 05 06 08"
+              }
+            ]
+          },
+          "outputs": 1
+        }
+      ],
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 51,
+        "instructions": 9,
+        "area": 67
+      }
+    }
+  },
+  "fixed": {
+    "test": {
+      "matches": 256,
+      "correct": 256,
+      "total": 256,
+      "accuracy": 1
+    },
+    "validation": {
+      "correct": 95,
+      "total": 96,
+      "accuracy": 0.9895833333333334,
+      "loss": 0.06713783152363804
+    },
+    "score": 0.1477309594647394,
+    "strategy": {
+      "selection": "tournament",
+      "pressure": 3,
+      "cross": 0.35,
+      "edits": [
+        "width",
+        "depth",
+        "rate",
+        "hardware",
+        "compiler",
+        "fuse",
+        "language"
+      ],
+      "steps": 2
+    },
+    "genome": {
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "language": [
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ]
+          ],
+          "style": "call"
+        },
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "style": "prefix"
+        }
+      ],
+      "compiler": [
+        {
+          "action": "lower",
+          "target": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "from": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "bind": [
+            1,
+            0,
+            2
+          ],
+          "inside": true
+        }
+      ]
+    },
+    "network": {
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "learning": [
+        0.867600119225184,
+        0.6768874029167216,
+        0.6303308652045727,
+        0.606997060473241,
+        0.5736341175977764,
+        0.5303741320544658,
+        0.4812355445370389,
+        0.44308191036510336,
+        0.4070799995131003,
+        0.37498181328422453,
+        0.3457652103004673,
+        0.32042724347065893,
+        0.2993451125215408,
+        0.27998627341098214,
+        0.262071556969899,
+        0.24359562634450863,
+        0.22604542234655137,
+        0.21042098180032023,
+        0.19704088282594262,
+        0.1898496426090319,
+        0.17658469058907394,
+        0.16928679268940702,
+        0.1590909144319593,
+        0.1493858225382572,
+        0.1406116211284742,
+        0.12961870142198725,
+        0.11797459358091528,
+        0.10219866249298422,
+        0.08976295510165189,
+        0.07999177077051277,
+        0.07098475567535983,
+        0.06544657617326279
+      ],
+      "weights": [
+        [
+          {
+            "w": [
+              43,
+              40
+            ],
+            "bias": 2259
+          },
+          {
+            "w": [
+              -56,
+              14
+            ],
+            "bias": -4113
+          },
+          {
+            "w": [
+              64,
+              -2
+            ],
+            "bias": -4514
+          }
+        ],
+        [
+          {
+            "w": [
+              -34,
+              -42,
+              54
+            ],
+            "bias": 77934
+          }
+        ]
+      ],
+      "count": 13,
+      "inputScale": 128,
+      "weightScale": 16,
+      "scale": 32768
+    },
+    "deployment": {
+      "spec": {
+        "grammar": [
+          {
+            "name": "mmaa",
+            "style": "call",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "arity": 5
+          },
+          {
+            "name": "ma",
+            "style": "prefix",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "arity": 3
+          }
+        ],
+        "passes": [
+          {
+            "action": "lower",
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              1,
+              0,
+              2
+            ],
+            "to": "u_ma",
+            "inside": true
+          }
+        ],
+        "ops": [
+          {
+            "name": "mul",
+            "pat": [
+              "mul",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a × b)"
+          },
+          {
+            "name": "add",
+            "pat": [
+              "add",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a + b)"
+          },
+          {
+            "name": "sub",
+            "pat": [
+              "sub",
+              null,
+              null
+            ],
+            "kind": "base",
+            "arity": 2,
+            "expr": "(a − b)"
+          },
+          {
+            "name": "relu",
+            "pat": [
+              "relu",
+              null
+            ],
+            "kind": "base",
+            "arity": 1,
+            "expr": "relu(a)"
+          },
+          {
+            "name": "u_ma",
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "kind": "hardware",
+            "arity": 3,
+            "expr": "((a × b) + c)"
+          },
+          {
+            "name": "u_arm",
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "kind": "hardware",
+            "arity": 3,
+            "expr": "(relu((a + b)) × c)"
+          },
+          {
+            "name": "u_ar",
+            "pat": [
+              "relu",
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "kind": "hardware",
+            "arity": 2,
+            "expr": "relu((a + b))"
+          }
+        ],
+        "hardware": {
+          "lanes": 4,
+          "banks": 8,
+          "regs": 2,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            },
+            {
+              "pat": [
+                "mul",
+                [
+                  "relu",
+                  [
+                    "add",
+                    null,
+                    null
+                  ]
+                ],
+                null
+              ],
+              "hw": true
+            },
+            {
+              "pat": [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              "hw": true
+            }
+          ]
+        }
+      },
+      "kernels": [
+        {
+          "inputs": [
+            "b",
+            "x0",
+            "w0",
+            "x1",
+            "w1"
+          ],
+          "source": "relu(mmaa(x1,w1,x0,w0,b))",
+          "program": {
+            "bytes": [
+              4,
+              5,
+              2,
+              1,
+              0,
+              4,
+              6,
+              4,
+              3,
+              5,
+              3,
+              7,
+              6
+            ],
+            "ops": [
+              {
+                "name": "mul",
+                "pat": [
+                  "mul",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a × b)"
+              },
+              {
+                "name": "add",
+                "pat": [
+                  "add",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a + b)"
+              },
+              {
+                "name": "sub",
+                "pat": [
+                  "sub",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a − b)"
+              },
+              {
+                "name": "relu",
+                "pat": [
+                  "relu",
+                  null
+                ],
+                "kind": "base",
+                "arity": 1,
+                "expr": "relu(a)"
+              },
+              {
+                "name": "u_ma",
+                "pat": [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "((a × b) + c)"
+              },
+              {
+                "name": "u_arm",
+                "pat": [
+                  "mul",
+                  [
+                    "relu",
+                    [
+                      "add",
+                      null,
+                      null
+                    ]
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "(relu((a + b)) × c)"
+              },
+              {
+                "name": "u_ar",
+                "pat": [
+                  "relu",
+                  [
+                    "add",
+                    null,
+                    null
+                  ]
+                ],
+                "kind": "hardware",
+                "arity": 2,
+                "expr": "relu((a + b))"
+              }
+            ],
+            "code": [
+              {
+                "dest": "r0",
+                "name": "u_ma",
+                "args": [
+                  "w0",
+                  "x0",
+                  "b"
+                ]
+              },
+              {
+                "dest": "r1",
+                "name": "u_ma",
+                "args": [
+                  "w1",
+                  "x1",
+                  "r0"
+                ]
+              },
+              {
+                "dest": "y",
+                "name": "relu",
+                "args": [
+                  "r1"
+                ]
+              }
+            ],
+            "trace": [
+              {
+                "offset": 0,
+                "dest": 5,
+                "op": "u_ma",
+                "args": [
+                  2,
+                  1,
+                  0
+                ],
+                "hex": "04 05 02 01 00"
+              },
+              {
+                "offset": 5,
+                "dest": 6,
+                "op": "u_ma",
+                "args": [
+                  4,
+                  3,
+                  5
+                ],
+                "hex": "04 06 04 03 05"
+              },
+              {
+                "offset": 10,
+                "dest": 7,
+                "op": "relu",
+                "args": [
+                  6
+                ],
+                "hex": "03 07 06"
+              }
+            ]
+          },
+          "outputs": 3
+        },
+        {
+          "inputs": [
+            "b",
+            "x0",
+            "w0",
+            "x1",
+            "w1",
+            "x2",
+            "w2"
+          ],
+          "source": "mmaa(x2,w2,x1,w1,ma[x0 w0 b])",
+          "program": {
+            "bytes": [
+              4,
+              7,
+              2,
+              1,
+              0,
+              4,
+              8,
+              4,
+              3,
+              7,
+              4,
+              9,
+              6,
+              5,
+              8
+            ],
+            "ops": [
+              {
+                "name": "mul",
+                "pat": [
+                  "mul",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a × b)"
+              },
+              {
+                "name": "add",
+                "pat": [
+                  "add",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a + b)"
+              },
+              {
+                "name": "sub",
+                "pat": [
+                  "sub",
+                  null,
+                  null
+                ],
+                "kind": "base",
+                "arity": 2,
+                "expr": "(a − b)"
+              },
+              {
+                "name": "relu",
+                "pat": [
+                  "relu",
+                  null
+                ],
+                "kind": "base",
+                "arity": 1,
+                "expr": "relu(a)"
+              },
+              {
+                "name": "u_ma",
+                "pat": [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "((a × b) + c)"
+              },
+              {
+                "name": "u_arm",
+                "pat": [
+                  "mul",
+                  [
+                    "relu",
+                    [
+                      "add",
+                      null,
+                      null
+                    ]
+                  ],
+                  null
+                ],
+                "kind": "hardware",
+                "arity": 3,
+                "expr": "(relu((a + b)) × c)"
+              },
+              {
+                "name": "u_ar",
+                "pat": [
+                  "relu",
+                  [
+                    "add",
+                    null,
+                    null
+                  ]
+                ],
+                "kind": "hardware",
+                "arity": 2,
+                "expr": "relu((a + b))"
+              }
+            ],
+            "code": [
+              {
+                "dest": "r0",
+                "name": "u_ma",
+                "args": [
+                  "w0",
+                  "x0",
+                  "b"
+                ]
+              },
+              {
+                "dest": "r1",
+                "name": "u_ma",
+                "args": [
+                  "w1",
+                  "x1",
+                  "r0"
+                ]
+              },
+              {
+                "dest": "y",
+                "name": "u_ma",
+                "args": [
+                  "w2",
+                  "x2",
+                  "r1"
+                ]
+              }
+            ],
+            "trace": [
+              {
+                "offset": 0,
+                "dest": 7,
+                "op": "u_ma",
+                "args": [
+                  2,
+                  1,
+                  0
+                ],
+                "hex": "04 07 02 01 00"
+              },
+              {
+                "offset": 5,
+                "dest": 8,
+                "op": "u_ma",
+                "args": [
+                  4,
+                  3,
+                  7
+                ],
+                "hex": "04 08 04 03 07"
+              },
+              {
+                "offset": 10,
+                "dest": 9,
+                "op": "u_ma",
+                "args": [
+                  6,
+                  5,
+                  8
+                ],
+                "hex": "04 09 06 05 08"
+              }
+            ]
+          },
+          "outputs": 1
+        }
+      ],
+      "cost": {
+        "cycles": 844,
+        "energy": 29075,
+        "bytes": 28,
+        "chars": 54,
+        "instructions": 12,
+        "area": 74
+      }
+    }
+  },
+  "history": [
+    {
+      "round": 0,
+      "strategies": [],
+      "adaptiveScore": 0.18625368428625239,
+      "fixedScore": 0.18625368428625239,
+      "arch": {
+        "widths": [
+          8
+        ],
+        "rate": 0.025
+      },
+      "hardware": {
+        "lanes": 8,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": []
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.038823458129609224
+      },
+      "cost": {
+        "cycles": 2936,
+        "energy": 98454,
+        "bytes": 83,
+        "chars": 168,
+        "instructions": 56,
+        "area": 70
+      }
+    },
+    {
+      "round": 1,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.06605313382913808,
+          "top": 0.18326269001696574,
+          "scores": [
+            0.2105606527670144,
+            0.28322174748752993,
+            0.21320371893073714,
+            0.18326269001696574
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.05916509279716899,
+          "top": 0.18353887966575835,
+          "scores": [
+            0.2920799276502864,
+            0.25149070973769305,
+            0.2303625645754446,
+            0.18353887966575835
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.05303550879912403,
+          "top": 0.18625368428625239,
+          "scores": [
+            0.2557881602555151,
+            0.18625368428625239,
+            0.2565711100332047,
+            0.3038661393116956
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.02272848006282357,
+          "top": 0.2303625645754446,
+          "scores": [
+            0.29056787209038865,
+            0.24555973048772536,
+            0.2303625645754446,
+            0.2744059323609605
+          ]
+        }
+      ],
+      "adaptiveScore": 0.18326269001696574,
+      "fixedScore": 0.18326269001696574,
+      "arch": {
+        "widths": [
+          8
+        ],
+        "rate": 0.025
+      },
+      "hardware": {
+        "lanes": 8,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.038823458129609224
+      },
+      "cost": {
+        "cycles": 2732,
+        "energy": 92331,
+        "bytes": 68,
+        "chars": 168,
+        "instructions": 44,
+        "area": 90
+      }
+    },
+    {
+      "round": 2,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.02297790527250658,
+          "top": 0.1673378591884013,
+          "scores": [
+            0.20068827693467084,
+            0.1980997519525554,
+            0.1673378591884013,
+            0.20473229773509424
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.013217571367492468,
+          "top": 0.17746731789715467,
+          "scores": [
+            0.17767332792898755,
+            0.30434177356575415,
+            0.17746731789715467,
+            0.24533548369449168
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.9,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0067150420291237495,
+          "top": 0.18326269001696574,
+          "scores": [
+            0.18326269001696574,
+            0.21351387097784452,
+            0.2965914388641349,
+            0.21488920888725294
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 4,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 1
+          },
+          "reward": 0.006673388320607906,
+          "top": 0.18353887966575835,
+          "scores": [
+            0.23446769761187738,
+            0.18353887966575835,
+            0.20061422601760737,
+            0.24934750993514512
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1673378591884013,
+      "fixedScore": 0.1673378591884013,
+      "arch": {
+        "widths": [
+          8
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 8,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.029492276321914205
+      },
+      "cost": {
+        "cycles": 2168,
+        "energy": 78962,
+        "bytes": 83,
+        "chars": 168,
+        "instructions": 56,
+        "area": 90
+      }
+    },
+    {
+      "round": 3,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.6,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.009655127126218695,
+          "top": 0.16358804198792945,
+          "scores": [
+            0.2321563845702393,
+            0.16358804198792945,
+            0.16358804198792945,
+            0.20528827270821204
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 4
+          },
+          "reward": 0.009430390033189687,
+          "top": 0.15861964011658833,
+          "scores": [
+            0.15861964011658833,
+            0.22880045355969655,
+            0.29831094377874284,
+            0.3157607619604172
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "fuse",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.007928305047140994,
+          "top": 0.1655747787025307,
+          "scores": [
+            0.17590092112246672,
+            0.22082758152568843,
+            0.1655747787025307,
+            0.1916624106716383
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": -0.003829533674954002,
+          "top": 0.1784596632333172,
+          "scores": [
+            0.19433330128194223,
+            0.34134162956107106,
+            0.41390721485888504,
+            0.1784596632333172
+          ]
+        }
+      ],
+      "adaptiveScore": 0.15861964011658833,
+      "fixedScore": 0.1655747787025307,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 1101,
+        "energy": 31801,
+        "bytes": 34,
+        "chars": 88,
+        "instructions": 16,
+        "area": 74
+      }
+    },
+    {
+      "round": 4,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware",
+              "rate"
+            ],
+            "steps": 2
+          },
+          "reward": 0.009738026099680658,
+          "top": 0.15017272330430906,
+          "scores": [
+            0.15847517243053508,
+            0.2185565379494862,
+            0.15017272330430906,
+            0.27309227880316744
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.6,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 1
+          },
+          "reward": 0.003151892946435919,
+          "top": 0.15861964011658833,
+          "scores": [
+            0.15861964011658833,
+            0.16520808627702757,
+            0.20693006986081228,
+            0.20627673802591345
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0.6,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0031032282289197464,
+          "top": 0.1657747787025307,
+          "scores": [
+            0.2843397033290853,
+            0.1657747787025307,
+            0.23124462018117842,
+            0.17810231147849767
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 3,
+            "cross": 0.35,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "language",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 4
+          },
+          "reward": -0.022397397856425767,
+          "top": 0.1959486365439646,
+          "scores": [
+            0.373526456032644,
+            0.23268025063878836,
+            0.20798882578388267,
+            0.1959486365439646
+          ]
+        }
+      ],
+      "adaptiveScore": 0.15017272330430906,
+      "fixedScore": 0.16362423525725042,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 844,
+        "energy": 29075,
+        "bytes": 28,
+        "chars": 88,
+        "instructions": 12,
+        "area": 74
+      }
+    },
+    {
+      "round": 5,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0037903717068438927,
+          "top": 0.15017272330430906,
+          "scores": [
+            0.15057272330430907,
+            0.2842519026346335,
+            0.15867517243053508,
+            0.15017272330430906
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0034514049862872267,
+          "top": 0.14969987486624778,
+          "scores": [
+            0.182943640650029,
+            0.26513462472848665,
+            0.14969987486624778,
+            0.15017272330430906
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0.6,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width",
+              "depth"
+            ],
+            "steps": 1
+          },
+          "reward": -0.003643035490537307,
+          "top": 0.15813262554157004,
+          "scores": [
+            0.1620878733452986,
+            0.189679425062333,
+            0.15813262554157004,
+            0.1776118603037388
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware",
+              "rate"
+            ],
+            "steps": 2
+          },
+          "reward": -0.013844288339557915,
+          "top": 0.17324653720357225,
+          "scores": [
+            0.4107900911176978,
+            0.2585480954684207,
+            0.17324653720357225,
+            0.4141072148588851
+          ]
+        }
+      ],
+      "adaptiveScore": 0.14969987486624778,
+      "fixedScore": 0.16089305948426602,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 844,
+        "energy": 28958,
+        "bytes": 28,
+        "chars": 88,
+        "instructions": 12,
+        "area": 64
+      }
+    },
+    {
+      "round": 6,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.004114831127302538,
+          "top": 0.14916685749528838,
+          "scores": [
+            0.14916685749528838,
+            0.16148649648709654,
+            0.15030822641819078,
+            0.14943970593334968
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.002097348493952586,
+          "top": 0.14847337680046563,
+          "scores": [
+            0.17460059306092307,
+            0.22158537211110454,
+            0.1670762065210113,
+            0.14847337680046563
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "depth",
+              "rate",
+              "width",
+              "fuse",
+              "hardware",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.004903908447096028,
+          "top": 0.15847517243053508,
+          "scores": [
+            0.15847517243053508,
+            0.2181721167250041,
+            0.4142516825449384,
+            0.30441095473029284
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.011969564652484343,
+          "top": 0.16964914928705502,
+          "scores": [
+            0.2228983639419633,
+            0.17998749862024271,
+            0.29642696865727336,
+            0.16964914928705502
+          ]
+        }
+      ],
+      "adaptiveScore": 0.14847337680046563,
+      "fixedScore": 0.16089305948426602,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 844,
+        "energy": 28898,
+        "bytes": 28,
+        "chars": 68,
+        "instructions": 12,
+        "area": 59
+      }
+    },
+    {
+      "round": 7,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0027545921266768276,
+          "top": 0.14828825428465012,
+          "scores": [
+            0.15077272330430908,
+            0.1489017128638757,
+            0.14828825428465012,
+            0.16448070821917565
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.002135335460813459,
+          "top": 0.14818491360496724,
+          "scores": [
+            0.14845776204302855,
+            0.1853330133432581,
+            0.16376365897271433,
+            0.14818491360496724
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 3,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.001579070071442329,
+          "top": 0.14881072931973727,
+          "scores": [
+            0.14881072931973727,
+            0.1959000740370849,
+            0.1496397059333497,
+            0.1773199083689362
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "fuse",
+              "language",
+              "hardware",
+              "compiler",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0013797421695573436,
+          "top": 0.1491463589189374,
+          "scores": [
+            0.163309631968188,
+            0.1491463589189374,
+            0.1641926613313202,
+            0.14928357775779857
+          ]
+        }
+      ],
+      "adaptiveScore": 0.14818491360496724,
+      "fixedScore": 0.14793095946473941,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 844,
+        "energy": 28958,
+        "bytes": 28,
+        "chars": 60,
+        "instructions": 12,
+        "area": 64
+      }
+    },
+    {
+      "round": 8,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0004081204664589444,
+          "top": 0.14792787107145602,
+          "scores": [
+            0.2690377035513607,
+            0.14792787107145602,
+            0.14837598990785844,
+            0.14865776204302855
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "rate",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0001729965833871333,
+          "top": 0.14807805332731722,
+          "scores": [
+            0.16293455897308926,
+            0.4047156201861486,
+            0.14807805332731722,
+            0.2191273073359378
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00013596228719159055,
+          "top": 0.14813095946473942,
+          "scores": [
+            0.16082079985990358,
+            0.17306960177094785,
+            0.14813095946473942,
+            0.1784211468356132
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 3
+          },
+          "reward": -0.011923482026705656,
+          "top": 0.16805738364947667,
+          "scores": [
+            0.27858109517761176,
+            0.27843418989590124,
+            0.16805738364947667,
+            0.2836135872110413
+          ]
+        }
+      ],
+      "adaptiveScore": 0.14792787107145602,
+      "fixedScore": 0.14784516739553966,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28547,
+        "bytes": 25,
+        "chars": 68,
+        "instructions": 9,
+        "area": 69
+      }
+    },
+    {
+      "round": 9,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00041681270764102327,
+          "top": 0.14753254759830758,
+          "scores": [
+            0.14753254759830758,
+            0.2685523627030761,
+            0.286858507359961,
+            0.14761801976510408
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "depth",
+              "language",
+              "width",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.00022544942709904758,
+          "top": 0.14832787107145604,
+          "scores": [
+            0.1988051236550267,
+            0.19968767613706168,
+            0.14832787107145604,
+            0.21919551540612447
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0008079607105387965,
+          "top": 0.14927447225568735,
+          "scores": [
+            0.14927447225568735,
+            0.17655065838953568,
+            0.27734503062156973,
+            0.15474978772539333
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0.9,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "rate",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.004093149992362382,
+          "top": 0.15474978772539333,
+          "scores": [
+            0.22771781916969452,
+            0.4036685500409355,
+            0.15474978772539333,
+            0.24668164419680488
+          ]
+        }
+      ],
+      "adaptiveScore": 0.14753254759830758,
+      "fixedScore": 0.14784516739553966,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 2,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28547,
+        "bytes": 25,
+        "chars": 58,
+        "instructions": 9,
+        "area": 69
+      }
+    },
+    {
+      "round": 10,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.0001173337214459197,
+          "top": 0.1474785456352632,
+          "scores": [
+            0.1573351710969294,
+            0.1614775816367849,
+            0.20887303331600893,
+            0.1474785456352632
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "depth",
+              "language",
+              "width",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.00006046765268515885,
+          "top": 0.1477325475983076,
+          "scores": [
+            0.16714345980048897,
+            0.39775536028000363,
+            0.1477325475983076,
+            0.14903650761258547
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "fuse",
+              "language",
+              "depth",
+              "language",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 1
+          },
+          "reward": -0.004197991616213659,
+          "top": 0.15452920029199702,
+          "scores": [
+            0.27722641015833416,
+            0.15452920029199702,
+            0.20887303331600893,
+            0.15929197292437572
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "rank",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "rate",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.06450694021735627,
+          "top": 0.2550441146272347,
+          "scores": [
+            0.27838937277711384,
+            0.4037100957556672,
+            0.26875236270307606,
+            0.2550441146272347
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1474785456352632,
+      "fixedScore": 0.14784516739553966,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 58,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 11,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00007063679697040526,
+          "top": 0.1474785456352632,
+          "scores": [
+            0.1474785456352632,
+            0.17684344552644504,
+            0.26846321981783533,
+            0.27717236669221335
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "depth",
+              "language",
+              "width",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 4
+          },
+          "reward": -0.0003156026457302285,
+          "top": 0.14803031626769267,
+          "scores": [
+            0.14803031626769267,
+            0.17887646563310358,
+            0.2451085189501529,
+            0.1595873930810268
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "uniform",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0003784955943417989,
+          "top": 0.14812787107145603,
+          "scores": [
+            0.1996393533166914,
+            0.39711270323284237,
+            0.14813095946473942,
+            0.14812787107145603
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "rank",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0006821161267954012,
+          "top": 0.14861540584658886,
+          "scores": [
+            0.1490882542846501,
+            0.14861540584658886,
+            0.16134006822971833,
+            0.16118615150524296
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1474785456352632,
+      "fixedScore": 0.14784516739553966,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 58,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 12,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00014197629660403778,
+          "top": 0.14750928450041997,
+          "scores": [
+            0.14750928450041997,
+            0.14759158692170385,
+            0.1476785456352632,
+            0.1690972405574278
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "depth",
+              "language",
+              "width",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware",
+              "compiler"
+            ],
+            "steps": 4
+          },
+          "reward": -0.00004962676679962918,
+          "top": 0.1476422017930045,
+          "scores": [
+            0.1476422017930045,
+            0.20593390024514338,
+            0.15478445285606046,
+            0.16483329735243066
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.9,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "compiler",
+              "hardware"
+            ],
+            "steps": 2
+          },
+          "reward": -0.00017151766348668662,
+          "top": 0.14781633164541458,
+          "scores": [
+            0.15609911591987552,
+            0.20205899726049364,
+            0.14781633164541458,
+            0.1614673706390879
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "fuse",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0009325671246068201,
+          "top": 0.14903282417627456,
+          "scores": [
+            0.16307183590626947,
+            0.1595065909888978,
+            0.17684344552644504,
+            0.14903282417627456
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1474785456352632,
+      "fixedScore": 0.1477309594647394,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 58,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 13,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.000195561018681778,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.17684344552644504,
+            0.1472354587461527,
+            0.20929230163947374,
+            0.14787854563526318
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "compiler"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00003080039260887901,
+          "top": 0.1474785456352632,
+          "scores": [
+            0.1474785456352632,
+            0.1476785456352632,
+            0.14849723252147246,
+            0.1477325475983076
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 6,
+            "cross": 0,
+            "edits": [
+              "depth",
+              "language",
+              "width",
+              "hardware",
+              "compiler",
+              "language",
+              "depth",
+              "fuse",
+              "hardware",
+              "hardware",
+              "compiler",
+              "fuse"
+            ],
+            "steps": 4
+          },
+          "reward": -0.00037844331909407946,
+          "top": 0.14810928450042,
+          "scores": [
+            0.21013775127917575,
+            0.16272515349286898,
+            0.14810928450042,
+            0.2140240290383849
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "tournament",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.0007490224259528055,
+          "top": 0.14872691634518453,
+          "scores": [
+            0.2690467570061887,
+            0.14872691634518453,
+            0.15930068221310187,
+            0.17076318597405743
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1472354587461527,
+      "fixedScore": 0.1477309594647394,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 51,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 14,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00009292606673314552,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1924820821055047,
+            0.1472354587461527,
+            0.14743545874615271,
+            0.14743545874615271
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00004430868891104889,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1472354587461527,
+            0.17682023330040866,
+            0.1917655196431091,
+            0.16273228693795766
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "compiler",
+              "compiler",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": 0.00004430868891104889,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1472354587461527,
+            0.147854145632362,
+            0.1478188514654174,
+            0.16104468879921255
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 4,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "width",
+              "compiler",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "compiler"
+            ],
+            "steps": 2
+          },
+          "reward": -0.00004707393326685849,
+          "top": 0.14743545874615271,
+          "scores": [
+            0.15507711986813585,
+            0.14743545874615271,
+            0.14743545874615271,
+            0.14743545874615271
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1472354587461527,
+      "fixedScore": 0.1477309594647394,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 51,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 15,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.000027382575426726508,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.14770928450041998,
+            0.28334396110406346,
+            0.1472354587461527,
+            0.16345849320752698
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language",
+              "rate"
+            ],
+            "steps": 4
+          },
+          "reward": 0.000027382575426726508,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1472354587461527,
+            0.14845414563236198,
+            0.17695770628758012,
+            0.15940698473128873
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.35,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "compiler",
+              "compiler",
+              "fuse",
+              "hardware",
+              "fuse"
+            ],
+            "steps": 2
+          },
+          "reward": 0.000027382575426726508,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.17662023330040866,
+            0.1472354587461527,
+            0.14865414563236198,
+            0.15898721835242913
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.15,
+            "edits": [
+              "width",
+              "language",
+              "language",
+              "hardware",
+              "rate",
+              "compiler",
+              "compiler",
+              "hardware",
+              "width"
+            ],
+            "steps": 2
+          },
+          "reward": -0.007314571382278445,
+          "top": 0.15942641104995012,
+          "scores": [
+            0.35886719689975527,
+            0.15942641104995012,
+            0.1613179583478468,
+            0.27686251538586143
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1472354587461527,
+      "fixedScore": 0.1477309594647394,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 51,
+        "instructions": 9,
+        "area": 67
+      }
+    },
+    {
+      "round": 16,
+      "strategies": [
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0.35,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language",
+              "rate"
+            ],
+            "steps": 2
+          },
+          "reward": 0.000026221398984863088,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1472354587461527,
+            0.1473732447563041,
+            0.14770925782735148,
+            0.40286750117450276
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language"
+            ],
+            "steps": 2
+          },
+          "reward": 0.000020000000000000574,
+          "top": 0.1472354587461527,
+          "scores": [
+            0.1472354587461527,
+            0.20901896461616598,
+            0.16104468879921255,
+            0.14763545874615272
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "rank",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "language"
+            ],
+            "steps": 4
+          },
+          "reward": -0.000218193694644786,
+          "top": 0.14759911490389402,
+          "scores": [
+            0.14759911490389402,
+            0.1511820689230756,
+            0.15337257593887368,
+            0.14761882479234892
+          ]
+        },
+        {
+          "strategy": {
+            "selection": "elite",
+            "pressure": 2,
+            "cross": 0,
+            "edits": [
+              "compiler",
+              "language",
+              "language",
+              "hardware",
+              "width",
+              "language",
+              "language",
+              "fuse",
+              "hardware",
+              "hardware",
+              "rate"
+            ],
+            "steps": 4
+          },
+          "reward": -0.018576509873049624,
+          "top": 0.17819630853456875,
+          "scores": [
+            0.41108807145911513,
+            0.1943864752000419,
+            0.17819630853456875,
+            0.2086059530057043
+          ]
+        }
+      ],
+      "adaptiveScore": 0.1472354587461527,
+      "fixedScore": 0.1477309594647394,
+      "arch": {
+        "widths": [
+          3
+        ],
+        "rate": 0.045
+      },
+      "hardware": {
+        "lanes": 4,
+        "banks": 8,
+        "regs": 1,
+        "overlap": true,
+        "rules": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "hw": true
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "hw": true
+          }
+        ]
+      },
+      "validation": {
+        "correct": 95,
+        "total": 96,
+        "accuracy": 0.9895833333333334,
+        "loss": 0.06713783152363804
+      },
+      "cost": {
+        "cycles": 841,
+        "energy": 28525,
+        "bytes": 25,
+        "chars": 51,
+        "instructions": 9,
+        "area": 67
+      }
+    }
+  ]
+}

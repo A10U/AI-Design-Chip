@@ -1,0 +1,198 @@
+{
+  "all": {
+    "runs": 90,
+    "points": 23040,
+    "methods": {
+      "core": {
+        "correct": 22722,
+        "cycles": 205524,
+        "energy": 5817435,
+        "parameters": 2541,
+        "score": 13.602767776433716
+      },
+      "locked": {
+        "correct": 22752,
+        "cycles": 206813,
+        "energy": 7351818,
+        "parameters": 3256,
+        "score": 14.950260639077088
+      },
+      "outer": {
+        "correct": 22753,
+        "cycles": 150233,
+        "energy": 5346599,
+        "parameters": 2382,
+        "score": 13.786626812183805
+      }
+    },
+    "against": {
+      "locked": {
+        "wins": 72,
+        "ties": 0,
+        "losses": 18,
+        "accuracyWins": 24,
+        "accuracyTies": 27,
+        "accuracyLosses": 39
+      },
+      "outer": {
+        "wins": 52,
+        "ties": 0,
+        "losses": 38,
+        "accuracyWins": 26,
+        "accuracyTies": 31,
+        "accuracyLosses": 33
+      }
+    },
+    "changedChoice": 81,
+    "changedCriterion": 90,
+    "changedTraining": 88,
+    "changedCredit": 90
+  },
+  "moons": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "core": {
+        "correct": 7659,
+        "cycles": 46677,
+        "energy": 1591999,
+        "parameters": 706,
+        "score": 3.664661978831476
+      },
+      "locked": {
+        "correct": 7663,
+        "cycles": 65354,
+        "energy": 2381481,
+        "parameters": 1048,
+        "score": 4.230314448475753
+      },
+      "outer": {
+        "correct": 7657,
+        "cycles": 51980,
+        "energy": 1842395,
+        "parameters": 820,
+        "score": 3.990511870608889
+      }
+    },
+    "against": {
+      "locked": {
+        "wins": 26,
+        "ties": 0,
+        "losses": 4,
+        "accuracyWins": 5,
+        "accuracyTies": 14,
+        "accuracyLosses": 11
+      },
+      "outer": {
+        "wins": 22,
+        "ties": 0,
+        "losses": 8,
+        "accuracyWins": 7,
+        "accuracyTies": 15,
+        "accuracyLosses": 8
+      }
+    },
+    "changedChoice": 27,
+    "changedCriterion": 30,
+    "changedTraining": 29,
+    "changedCredit": 30
+  },
+  "rings": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "core": {
+        "correct": 7619,
+        "cycles": 81437,
+        "energy": 2014698,
+        "parameters": 869,
+        "score": 4.383849031131746
+      },
+      "locked": {
+        "correct": 7630,
+        "cycles": 72453,
+        "energy": 2543724,
+        "parameters": 1130,
+        "score": 4.726142047674183
+      },
+      "outer": {
+        "correct": 7633,
+        "cycles": 52561,
+        "energy": 1845370,
+        "parameters": 821,
+        "score": 4.429967510029125
+      }
+    },
+    "against": {
+      "locked": {
+        "wins": 21,
+        "ties": 0,
+        "losses": 9,
+        "accuracyWins": 7,
+        "accuracyTies": 10,
+        "accuracyLosses": 13
+      },
+      "outer": {
+        "wins": 15,
+        "ties": 0,
+        "losses": 15,
+        "accuracyWins": 8,
+        "accuracyTies": 10,
+        "accuracyLosses": 12
+      }
+    },
+    "changedChoice": 26,
+    "changedCriterion": 30,
+    "changedTraining": 29,
+    "changedCredit": 30
+  },
+  "xor": {
+    "runs": 30,
+    "points": 7680,
+    "methods": {
+      "core": {
+        "correct": 7444,
+        "cycles": 77410,
+        "energy": 2210738,
+        "parameters": 966,
+        "score": 5.554256766470492
+      },
+      "locked": {
+        "correct": 7459,
+        "cycles": 69006,
+        "energy": 2426613,
+        "parameters": 1078,
+        "score": 5.993804142927154
+      },
+      "outer": {
+        "correct": 7463,
+        "cycles": 45692,
+        "energy": 1658834,
+        "parameters": 741,
+        "score": 5.366147431545794
+      }
+    },
+    "against": {
+      "locked": {
+        "wins": 25,
+        "ties": 0,
+        "losses": 5,
+        "accuracyWins": 12,
+        "accuracyTies": 3,
+        "accuracyLosses": 15
+      },
+      "outer": {
+        "wins": 15,
+        "ties": 0,
+        "losses": 15,
+        "accuracyWins": 11,
+        "accuracyTies": 6,
+        "accuracyLosses": 13
+      }
+    },
+    "changedChoice": 28,
+    "changedCriterion": 30,
+    "changedTraining": 30,
+    "changedCredit": 30
+  }
+}

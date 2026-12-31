@@ -1,0 +1,58 @@
+```javascript
+function printProgram(tree) {
+  return typeof tree === 'string' ? tree : [tree[0], ...tree.slice(1).map(printProgram)].join(',');
+}
+
+function compile(source, inputs, isa) {
+  const tokens = source.match(/[a-z][a-z0-9]*|\S/g).filter(t => t !== ' ');
+  let index = 0;
+
+  function parseExpr() {
+    const token = tokens[index++];
+    if (token.match(/[a-z][a-z0-9]*/)) {
+      if (!inputs.includes(token)) throw new Error('Invalid input');
+      return token;
+    } else if (token === '(') {
+      const op = parseExpr();
+      if (op !== 'mul' && op !== 'add' && op !== 'sub' && op !== 'relu') throw new Error('Invalid operation');
+      const args = [];
+      if (op !== 'relu') {
+        args.push(parseExpr());
+        if (tokens[index] === ',') index++;
+        args.push(parseExpr());
+      }
+      if (tokens[index++] !== ')') throw new Error('Missing closing parenthesis');
+      return [op, ...args];
+    } else {
+      throw new Error('Unexpected token');
+    }
+  }
+
+  const parsed = parseExpr();
+  if (tokens[index] !== undefined) throw new Error('Leftover tokens');
+
+  const bytes = [];
+  let next = inputs.length;
+
+  function emit(tree) {
+    if (typeof tree === 'string') {
+      return inputs.indexOf(tree);
+    } else {
+      const op = tree[0];
+      const operands = tree.slice(1).map(emit);
+      if (op === 'add' && operands[0] === emit(['mul', operands[1], operands[2]]) && isa.includes('u_ma')) {
+        operands[0] = emit(['u_ma', operands[1], operands[2], operands[3]]);
+      } else if (op === 'add' && operands[0] === emit(['relu', operands[1]]) && isa.includes('u_ra')) {
+        operands[0] = emit(['u_ra', operands[1], operands[2]]);
+      }
+      const dest = next++;
+      if (dest > 255) throw new Error('Too many registers');
+      bytes.push(isa.indexOf(op), dest, ...operands);
+      return dest;
+    }
+  }
+
+  emit(parsed);
+  return bytes;
+}
+```

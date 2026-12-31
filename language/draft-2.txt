@@ -1,0 +1,121 @@
+```javascript
+// Language Name: NumLang
+// Rationale: A compact, compositional neural arithmetic language designed for efficient compilation to Silica virtual machine instructions.
+// Grammar:
+// <expr> ::= <var> | <op> '(' <expr> ',' <expr> ')'
+// <op> ::= 'mul' | 'add' | 'sub' | 'relu'
+// <var> ::= identifier (lowercase letter followed by zero or more lowercase letters or digits)
+// Sample Programs:
+// add(mul(x,w),b)
+// relu(mul(x1,add(x2,x3)))
+// Compilation Strategy:
+// - Parse the source code into an abstract syntax tree (AST).
+// - Traverse the AST to generate a sequence of Silica virtual machine instructions.
+// - Optimize the instruction sequence by using fused opcodes ('u_ma', 'u_ra') when available.
+// - Ensure that the final instruction is the result of the entire expression.
+// - Handle errors for invalid programs, such as missing arguments, unknown variables, extra tokens, and empty programs.
+
+// Function to compile the source code to Silica virtual machine instructions
+function compile(source, inputs, isa) {
+    // Define the grammar rules
+    const grammar = {
+        expr: ['var', 'op', '(', 'expr', ',', 'expr', ')'],
+        op: ['mul', 'add', 'sub', 'relu'],
+        var: /[a-z][a-z0-9]*/
+    };
+
+    // Tokenize the source code
+    function tokenize(source) {
+        const tokens = [];
+        let i = 0;
+        while (i < source.length) {
+            if (source[i] === '(' || source[i] === ',' || source[i] === ')') {
+                tokens.push(source[i]);
+                i++;
+            } else if (source[i] >= 'a' && source[i] <= 'z') {
+                let j = i + 1;
+                while (j < source.length && (source[j] >= 'a' && source[j] <= 'z' || source[j] >= '0' && source[j] <= '9')) {
+                    j++;
+                }
+                tokens.push(source.slice(i, j));
+                i = j;
+            } else {
+                throw new Error('Invalid character');
+            }
+        }
+        return tokens;
+    }
+
+    // Parse the source code into an AST
+    function parse(tokens) {
+        let pos = 0;
+
+        function parseExpr() {
+            if (tokens[pos].match(grammar.var)) {
+                return { type: 'var', name: tokens[pos++] };
+            } else if (tokens[pos] in grammar.op) {
+                const op = tokens[pos++];
+                const left = parseExpr();
+                const right = parseExpr();
+                return { type: 'op', name: op, left, right };
+            } else {
+                throw new Error('Invalid program');
+            }
+        }
+
+        return parseExpr();
+    }
+
+    // Generate Silica virtual machine instructions from the AST
+    function generateInstructions(ast, inputs) {
+        const registers = inputs.length;
+        const instructions = [];
+
+        function generateInstruction(node) {
+            if (node.type === 'var') {
+                return inputs.indexOf(node.name);
+            } else if (node.type === 'op') {
+                const dest = registers++;
+                const left = generateInstruction(node.left);
+                const right = generateInstruction(node.right);
+                const opcode = isa.indexOf(node.name);
+                if (opcode === 4 && isa.includes('u_ra') && node.name === 'add' && left >= registers - 2) {
+                    instructions.push([5, dest, left, right]);
+                } else if (opcode === 4 && isa.includes('u_ma') && node.name === 'mul' && left >= registers - 2) {
+                    instructions.push([4, dest, left, right]);
+                } else {
+                    instructions.push([opcode, dest, left, right]);
+                }
+                return dest;
+            } else {
+                throw new Error('Invalid program');
+            }
+        }
+
+        const result = generateInstruction(ast);
+        return instructions;
+    }
+
+    // Tokenize the source code
+    const tokens = tokenize(source);
+    // Parse the source code
+    const ast = parse(tokens);
+    // Generate Silica virtual machine instructions
+    return generateInstructions(ast, inputs);
+}
+
+// Function to print the source code for a given nested formula
+function printProgram(tree) {
+    function printNode(node) {
+        if (node.type === 'var') {
+            return node.name;
+        } else if (node.type === 'op') {
+            return node.name + '(' + printNode(node.left) + ', ' + printNode(node.right) + ')';
+        } else {
+            throw new Error('Invalid program');
+        }
+    }
+
+    return printNode(tree);
+}
+```

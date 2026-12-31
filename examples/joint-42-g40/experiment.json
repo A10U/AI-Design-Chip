@@ -1,0 +1,2878 @@
+{
+  "format": "silica-joint-1",
+  "config": {
+    "seed": 42,
+    "budget": 96,
+    "goal": "balanced",
+    "population": 24,
+    "generations": 40
+  },
+  "generation": 40,
+  "tried": 958,
+  "overBudget": 154,
+  "invalid": 0,
+  "genome": {
+    "hardware": {
+      "lanes": 8,
+      "banks": 8,
+      "regs": 2,
+      "overlap": true,
+      "rules": [
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "hw": true
+        }
+      ]
+    },
+    "language": [
+      {
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ]
+        ],
+        "style": "call"
+      },
+      {
+        "pat": [
+          "add",
+          [
+            "mul",
+            [
+              "sub",
+              null,
+              null
+            ],
+            [
+              "sub",
+              null,
+              null
+            ]
+          ],
+          [
+            "mul",
+            null,
+            [
+              "sub",
+              null,
+              null
+            ]
+          ]
+        ],
+        "style": "post"
+      },
+      {
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            [
+              "sub",
+              null,
+              null
+            ]
+          ],
+          null
+        ],
+        "style": "post"
+      },
+      {
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "style": "prefix"
+      },
+      {
+        "pat": [
+          "relu",
+          [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ]
+        ],
+        "style": "post"
+      }
+    ],
+    "compiler": [
+      {
+        "action": "reuse"
+      },
+      {
+        "action": "schedule",
+        "order": "heavy"
+      },
+      {
+        "action": "lower",
+        "target": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "from": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "bind": [
+          0,
+          1,
+          2
+        ],
+        "inside": true
+      }
+    ]
+  },
+  "spec": {
+    "grammar": [
+      {
+        "name": "mmaa",
+        "style": "call",
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ]
+        ],
+        "arity": 5
+      },
+      {
+        "name": "ssmsma",
+        "style": "post",
+        "pat": [
+          "add",
+          [
+            "mul",
+            [
+              "sub",
+              null,
+              null
+            ],
+            [
+              "sub",
+              null,
+              null
+            ]
+          ],
+          [
+            "mul",
+            null,
+            [
+              "sub",
+              null,
+              null
+            ]
+          ]
+        ],
+        "arity": 7
+      },
+      {
+        "name": "sma",
+        "style": "post",
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            [
+              "sub",
+              null,
+              null
+            ]
+          ],
+          null
+        ],
+        "arity": 4
+      },
+      {
+        "name": "ma",
+        "style": "prefix",
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "arity": 3
+      },
+      {
+        "name": "mar",
+        "style": "post",
+        "pat": [
+          "relu",
+          [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ]
+        ],
+        "arity": 3
+      }
+    ],
+    "passes": [
+      {
+        "action": "reuse"
+      },
+      {
+        "action": "schedule",
+        "order": "heavy"
+      },
+      {
+        "action": "lower",
+        "from": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "bind": [
+          0,
+          1,
+          2
+        ],
+        "to": "u_ma",
+        "inside": true
+      }
+    ],
+    "ops": [
+      {
+        "name": "mul",
+        "pat": [
+          "mul",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a × b)"
+      },
+      {
+        "name": "add",
+        "pat": [
+          "add",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a + b)"
+      },
+      {
+        "name": "sub",
+        "pat": [
+          "sub",
+          null,
+          null
+        ],
+        "kind": "base",
+        "arity": 2,
+        "expr": "(a − b)"
+      },
+      {
+        "name": "relu",
+        "pat": [
+          "relu",
+          null
+        ],
+        "kind": "base",
+        "arity": 1,
+        "expr": "relu(a)"
+      },
+      {
+        "name": "u_ma",
+        "pat": [
+          "add",
+          [
+            "mul",
+            null,
+            null
+          ],
+          null
+        ],
+        "kind": "hardware",
+        "arity": 3,
+        "expr": "((a × b) + c)"
+      }
+    ],
+    "hardware": {
+      "lanes": 8,
+      "banks": 8,
+      "regs": 2,
+      "overlap": true,
+      "rules": [
+        {
+          "pat": [
+            "add",
+            [
+              "mul",
+              null,
+              null
+            ],
+            null
+          ],
+          "hw": true
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "cycles": 1142,
+    "energy": 41869,
+    "bytes": 99,
+    "chars": 192,
+    "instructions": 22,
+    "spills": 0,
+    "area": 80
+  },
+  "audit": {
+    "original": 768,
+    "passed": 768,
+    "total": 768
+  },
+  "comparison": {
+    "baseline": {
+      "cycles": 1415,
+      "energy": 52558,
+      "bytes": 154,
+      "chars": 310,
+      "instructions": 39,
+      "spills": 0,
+      "area": 94
+    },
+    "originalCompiler": {
+      "cycles": 1978,
+      "energy": 65414,
+      "bytes": 115,
+      "chars": 310,
+      "instructions": 26,
+      "spills": 9,
+      "area": 80
+    },
+    "noLanguage": {
+      "cycles": 1142,
+      "energy": 41869,
+      "bytes": 99,
+      "chars": 310,
+      "instructions": 22,
+      "spills": 0,
+      "area": 80
+    },
+    "noCompiler": {
+      "cycles": 2567,
+      "energy": 82602,
+      "bytes": 154,
+      "chars": 192,
+      "instructions": 39,
+      "spills": 18,
+      "area": 80
+    },
+    "noHardware": {
+      "cycles": 1217,
+      "energy": 44278,
+      "bytes": 138,
+      "chars": 192,
+      "instructions": 35,
+      "spills": 0,
+      "area": 94
+    },
+    "complete": {
+      "cycles": 1142,
+      "energy": 41869,
+      "bytes": 99,
+      "chars": 192,
+      "instructions": 22,
+      "spills": 0,
+      "area": 80
+    }
+  },
+  "workloads": {
+    "residual": {
+      "inputs": [
+        "b",
+        "s",
+        "w0",
+        "w1",
+        "w2",
+        "w3",
+        "x0",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "formula": "ReLU(x · w + b) + s",
+      "source": "add({x3 w3 mmaa(x2,w2,x1,w1,ma[x0 w0 b])}mar,s)",
+      "bytes": [
+        4,
+        10,
+        6,
+        2,
+        0,
+        4,
+        11,
+        7,
+        3,
+        10,
+        4,
+        12,
+        8,
+        4,
+        11,
+        4,
+        13,
+        9,
+        5,
+        12,
+        3,
+        14,
+        13,
+        1,
+        15,
+        14,
+        1
+      ],
+      "cost": {
+        "area": 80,
+        "cycles": 358,
+        "energy": 12760,
+        "spills": 0,
+        "math": 6,
+        "mem": 11,
+        "reads": 10,
+        "writes": 1
+      }
+    },
+    "gate": {
+      "inputs": [
+        "b",
+        "c",
+        "v0",
+        "v1",
+        "v2",
+        "w0",
+        "w1",
+        "w2",
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "formula": "ReLU(x · w + b) × (x · v + c)",
+      "source": "mul({x2 w2 mmaa(x1,w1,x0,w0,b)}mar,mmaa(x2,v2,x1,v1,ma[x0 v0 c]))",
+      "bytes": [
+        4,
+        11,
+        8,
+        5,
+        0,
+        4,
+        12,
+        9,
+        6,
+        11,
+        4,
+        13,
+        10,
+        7,
+        12,
+        3,
+        14,
+        13,
+        4,
+        15,
+        8,
+        2,
+        1,
+        4,
+        16,
+        9,
+        3,
+        15,
+        4,
+        17,
+        10,
+        4,
+        16,
+        0,
+        18,
+        14,
+        17
+      ],
+      "cost": {
+        "area": 80,
+        "cycles": 488,
+        "energy": 17465,
+        "spills": 0,
+        "math": 8,
+        "mem": 15,
+        "reads": 14,
+        "writes": 1
+      }
+    },
+    "distance": {
+      "inputs": [
+        "w0",
+        "w1",
+        "w2",
+        "w3",
+        "x0",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "formula": "Σ (xᵢ − wᵢ)²",
+      "source": "{sub(x3,w3) x3 w3 {sub(x2,w2) x2 w2 {x1 w1 x1 w1 sub(x0,w0) x0 w0}ssmsma}sma}sma",
+      "bytes": [
+        2,
+        8,
+        4,
+        0,
+        0,
+        9,
+        8,
+        8,
+        2,
+        10,
+        5,
+        1,
+        4,
+        11,
+        10,
+        10,
+        9,
+        2,
+        12,
+        6,
+        2,
+        4,
+        13,
+        12,
+        12,
+        11,
+        2,
+        14,
+        7,
+        3,
+        4,
+        15,
+        14,
+        14,
+        13
+      ],
+      "cost": {
+        "area": 80,
+        "cycles": 296,
+        "energy": 11644,
+        "spills": 0,
+        "math": 8,
+        "mem": 9,
+        "reads": 8,
+        "writes": 1
+      }
+    }
+  },
+  "timeline": [
+    {
+      "gen": 0,
+      "tried": 1,
+      "loss": 0.024479166666666666,
+      "metrics": {
+        "cycles": 1415,
+        "energy": 52558,
+        "bytes": 154,
+        "chars": 310,
+        "instructions": 39,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [],
+        "compiler": []
+      }
+    },
+    {
+      "gen": 1,
+      "tried": 30,
+      "loss": -0.09660378318514362,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 310,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 2,
+      "tried": 55,
+      "loss": -0.10893819626027496,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 272,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                null
+              ],
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "post"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 3,
+      "tried": 78,
+      "loss": -0.11288901427473441,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 264,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                null
+              ],
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  [
+                    "add",
+                    [
+                      "mul",
+                      null,
+                      null
+                    ],
+                    null
+                  ]
+                ]
+              ]
+            ],
+            "style": "call"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 4,
+      "tried": 101,
+      "loss": -0.12574669677998662,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 230,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                null
+              ],
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "mul",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "to": [
+              "mul",
+              null,
+              [
+                "mul",
+                null,
+                null
+              ]
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": false
+          }
+        ]
+      }
+    },
+    {
+      "gen": 5,
+      "tried": 125,
+      "loss": -0.1376039723245821,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 218,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "mul",
+              null,
+              [
+                "mul",
+                null,
+                null
+              ]
+            ],
+            "to": [
+              "mul",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": false
+          }
+        ]
+      }
+    },
+    {
+      "gen": 6,
+      "tried": 150,
+      "loss": -0.1396039723245821,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 218,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 8,
+      "tried": 196,
+      "loss": -0.14166851709832737,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 203,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  [
+                    "mul",
+                    null,
+                    null
+                  ],
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "to": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": true
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 12,
+      "tried": 292,
+      "loss": -0.14428919821130226,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 201,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                null,
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "mul",
+              null,
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "right"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 14,
+      "tried": 338,
+      "loss": -0.14705983021313598,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44278,
+        "bytes": 138,
+        "chars": 201,
+        "instructions": 35,
+        "spills": 0,
+        "area": 94
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 8,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "right"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 16,
+      "tried": 387,
+      "loss": -0.14907508231302782,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44006,
+        "bytes": 138,
+        "chars": 201,
+        "instructions": 35,
+        "spills": 0,
+        "area": 78
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 4,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "rewrite",
+            "from": [
+              "add",
+              null,
+              [
+                "relu",
+                null
+              ]
+            ],
+            "to": [
+              "add",
+              [
+                "relu",
+                null
+              ],
+              null
+            ],
+            "bind": [
+              1,
+              0
+            ],
+            "inside": false
+          },
+          {
+            "action": "schedule",
+            "order": "right"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 18,
+      "tried": 435,
+      "loss": -0.15307508231302783,
+      "metrics": {
+        "cycles": 1217,
+        "energy": 44006,
+        "bytes": 138,
+        "chars": 201,
+        "instructions": 35,
+        "spills": 0,
+        "area": 78
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 4,
+          "overlap": true,
+          "rules": []
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          }
+        ]
+      }
+    },
+    {
+      "gen": 23,
+      "tried": 560,
+      "loss": -0.23029291229291424,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41997,
+        "bytes": 99,
+        "chars": 201,
+        "instructions": 22,
+        "spills": 0,
+        "area": 88
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 4,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              null,
+              [
+                "add",
+                null,
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "call"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 25,
+      "tried": 607,
+      "loss": -0.2344310739873013,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41997,
+        "bytes": 99,
+        "chars": 201,
+        "instructions": 22,
+        "spills": 0,
+        "area": 88
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 4,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 27,
+      "tried": 657,
+      "loss": -0.23743015457975367,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41869,
+        "bytes": 99,
+        "chars": 201,
+        "instructions": 22,
+        "spills": 0,
+        "area": 80
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 2,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 31,
+      "tried": 750,
+      "loss": -0.23813037451572147,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41869,
+        "bytes": 99,
+        "chars": 195,
+        "instructions": 22,
+        "spills": 0,
+        "area": 80
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 2,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "mul",
+              [
+                "relu",
+                [
+                  "add",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "style": "prefix"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 37,
+      "tried": 894,
+      "loss": -0.2388336723514076,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41869,
+        "bytes": 99,
+        "chars": 200,
+        "instructions": 22,
+        "spills": 0,
+        "area": 80
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 2,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "style": "post"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    },
+    {
+      "gen": 38,
+      "tried": 916,
+      "loss": -0.2402496107957248,
+      "metrics": {
+        "cycles": 1142,
+        "energy": 41869,
+        "bytes": 99,
+        "chars": 192,
+        "instructions": 22,
+        "spills": 0,
+        "area": 80
+      },
+      "genome": {
+        "hardware": {
+          "lanes": 8,
+          "banks": 8,
+          "regs": 2,
+          "overlap": true,
+          "rules": [
+            {
+              "pat": [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ],
+              "hw": true
+            }
+          ]
+        },
+        "language": [
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "call"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                [
+                  "sub",
+                  null,
+                  null
+                ],
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ]
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                [
+                  "sub",
+                  null,
+                  null
+                ]
+              ],
+              null
+            ],
+            "style": "post"
+          },
+          {
+            "pat": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "style": "prefix"
+          },
+          {
+            "pat": [
+              "relu",
+              [
+                "add",
+                [
+                  "mul",
+                  null,
+                  null
+                ],
+                null
+              ]
+            ],
+            "style": "post"
+          }
+        ],
+        "compiler": [
+          {
+            "action": "reuse"
+          },
+          {
+            "action": "schedule",
+            "order": "heavy"
+          },
+          {
+            "action": "lower",
+            "target": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "from": [
+              "add",
+              [
+                "mul",
+                null,
+                null
+              ],
+              null
+            ],
+            "bind": [
+              0,
+              1,
+              2
+            ],
+            "inside": true
+          }
+        ]
+      }
+    }
+  ],
+  "transfer": {
+    "programs": 500,
+    "checks": 4000,
+    "passed": 4000,
+    "faster": 70,
+    "equal": 253,
+    "slower": 177,
+    "baseline": {
+      "cycles": 134961,
+      "energy": 4919842,
+      "spills": 0
+    },
+    "selected": {
+      "cycles": 150682,
+      "energy": 5362528,
+      "spills": 323
+    }
+  }
+}

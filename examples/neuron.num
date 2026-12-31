@@ -1,0 +1,1 @@
+add(relu(add(mul(x, w), b)), s)
