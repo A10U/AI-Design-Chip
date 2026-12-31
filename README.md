@@ -2,7 +2,11 @@
 
 **[ลองใช้บนเว็บ · Live demo](https://a10u.github.io/AI-Design-Chip/)**
 
-Silica co-evolves a small language, its compiler, a simulated chip and small neural networks, entirely in your browser. Cycle and energy figures come from a simulated cost model, not real hardware.
+- [English](https://a10u.github.io/AI-Design-Chip/?lang=en): Silica co-evolves a small language, its compiler, a simulated chip and small neural networks, entirely in your browser. Cycle and energy figures come from a simulated cost model, not real hardware.
+- [简体中文](https://a10u.github.io/AI-Design-Chip/?lang=zh)：Silica 在浏览器中让小型语言、编译器、模拟芯片和小型神经网络协同进化。周期与能耗来自模拟成本模型，并非真实硬件测量。
+- [日本語](https://a10u.github.io/AI-Design-Chip/?lang=ja)：Silica は小さな言語、コンパイラ、模擬チップ、小規模なニューラルネットをブラウザ内で共進化させます。サイクルとエネルギーは模擬コストモデルの値で、実機の測定値ではありません。
+- [한국어](https://a10u.github.io/AI-Design-Chip/?lang=ko): Silica는 작은 언어, 컴파일러, 시뮬레이션 칩, 작은 신경망을 브라우저 안에서 함께 진화시킵니다. 사이클과 에너지는 시뮬레이션 비용 모델의 값이며 실제 하드웨어 측정값이 아닙니다.
+- [ไทย](https://a10u.github.io/AI-Design-Chip/?lang=th): Silica วิวัฒนาการภาษา คอมไพเลอร์ ชิปจำลอง และโครงข่ายประสาทขนาดเล็กร่วมกันในเบราว์เซอร์ รอบและพลังงานมาจากแบบจำลองต้นทุน ไม่ใช่ค่าที่วัดจากฮาร์ดแวร์จริง
 
 หรือดาวน์โหลดแล้วเปิด [Silica.html](Silica.html) ด้วยเบราว์เซอร์ได้ทันที ไฟล์เดียวทำงานออฟไลน์ ข้อมูลไม่ออกจากเครื่อง แอปคำนวณการทดลองเริ่มต้นใหม่ทุกครั้งที่เปิด
 
@@ -75,15 +79,18 @@ Silica co-evolves a small language, its compiler, a simulated chip and small neu
 
 ```sh
 node tests.js
+node tests-i18n.cjs
 node experiment.js residual 42 balanced 96
 node experiment.js gate 7 speed 80
 node sweep.js
 node bundle.js
 ```
 
+ข้อความหน้าเว็บทุกภาษาอยู่ใน `i18n.js` โดยใช้ข้อความไทยเป็นกุญแจ เมื่อเพิ่มหรือแก้ข้อความ `tests-i18n.cjs` จะแจ้งคำแปลที่ขาดหรือไม่ได้ใช้ คำแปลยังไม่ผ่านการตรวจโดยเจ้าของภาษา
+
 ชื่อโจทย์ที่รองรับคือ residual, gate และ distance เป้าหมายคือ balanced, speed และ energy ไฟล์ผลทดลองจะเขียนทับผลเดิมที่ตั้งชื่อเดียวกันใน examples
 
-วงจรที่ส่งออกเป็น Verilog-2001 เฉพาะ ALU แบบ SIMD จำนวนเต็ม signed 32 บิต ค่าล้นจะวนกลับ ต่างจาก VM ที่ใช้จำนวนเต็มปลอดภัยของ JavaScript ในช่วงอินพุตที่ทดสอบผลอยู่ในขอบเขตทั้งคู่ ยังไม่มีวงจรควบคุม คลังรีจิสเตอร์ หรือ SRAM จริง
+วงจรที่ส่งออกจากหน้าเว็บเป็น Verilog-2001 เฉพาะ ALU แบบ SIMD จำนวนเต็ม signed 32 บิต ค่าล้นจะวนกลับ ต่างจาก VM ที่ใช้จำนวนเต็มปลอดภัยของ JavaScript ในช่วงอินพุตที่ทดสอบผลอยู่ในขอบเขตทั้งคู่ ยังไม่มีวงจรควบคุม คลังรีจิสเตอร์ หรือ SRAM จริง ถ้าต้องการชิปครบทั้งตัวพร้อมผลจำลองทีละสัญญาณนาฬิกา ดู [ชิปเต็มตัวแบบจำลอง](fpga/README.md)
 
 การตรวจวงจรเพิ่มเติมใช้แพ็กเกจเสริมเฉพาะตอนทดสอบ
 

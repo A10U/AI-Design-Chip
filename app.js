@@ -87,10 +87,12 @@ function renderCode() {
           '</code><code>' +
           r.expr +
           '</code>' +
-          (r.kind === 'hardware' ? '<small class="hw">วงจร</small>' : '<small>แมโคร</small>') +
+          (r.kind === 'hardware'
+            ? '<small class="hw">' + T`วงจร` + '</small>'
+            : '<small>' + T`แมโคร` + '</small>') +
           '</div>',
       )
-      .join('') || '<p class="subtitle">ยังใช้เฉพาะ mul, add, sub และ relu</p>';
+      .join('') || '<p class="subtitle">' + T`ยังใช้เฉพาะ mul, add, sub และ relu` + '</p>';
 }
 function graph() {
   const metric = $('metric').value;
@@ -117,10 +119,8 @@ function graph() {
   const cx = x(index),
     cy = y(data[index]);
   $('graph').innerHTML =
-    '<svg role="img" aria-label="ค่าที่รุ่น ' +
-    index +
-    ' เท่ากับ ' +
-    fmt(data[index]) +
+    '<svg role="img" aria-label="' +
+    T`ค่าที่รุ่น ${index} เท่ากับ ${fmt(data[index])}` +
     '" viewBox="0 0 ' +
     w +
     ' 142"><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#8963ff" stop-opacity=".23"/><stop offset="1" stop-color="#8863ff" stop-opacity=".025"/></linearGradient></defs>' +
@@ -156,31 +156,32 @@ function render() {
     config = sim.config;
   const running = timer !== null,
     done = last() === config.generations;
+  $('run').title = T`เมื่อจบรอบแล้ว รอบใหม่จะเพิ่ม Seed ทีละ 1`;
   $('run').innerHTML =
-    icon(running ? 'stop' : 'play') + (running ? 'หยุดชั่วคราว' : done ? 'เริ่มรอบใหม่' : 'ทดลองต่อ');
+    icon(running ? 'stop' : 'play') + (running ? T`หยุดชั่วคราว` : done ? T`เริ่มรอบใหม่` : T`ทดลองต่อ`);
   $('settings').disabled = $('edit').disabled = $('save').disabled = $('rtl').disabled = running;
   $('subtitle').innerHTML =
     '<b>' +
     current().title +
-    '</b><span>·</span>เป้าหมาย ' +
-    goals[config.goal] +
-    '<span>·</span>งบ ' +
-    config.budget +
-    ' หน่วย<span>·</span>Seed ' +
+    '</b><span>·</span>' +
+    T`เป้าหมาย ${tr(goals[config.goal])}` +
+    '<span>·</span>' +
+    T`งบ ${config.budget} หน่วย` +
+    '<span>·</span>Seed ' +
     config.seed;
   $('summary').innerHTML = [
-    ['dna', 'แบบที่สำรวจ', fmt(h.tried), 'แบบ', false],
-    ['clock', 'รอบคำนวณ', fmt(c.cycles), 'จาก ' + fmt(base.cost.cycles), false],
+    ['dna', T`แบบที่สำรวจ`, fmt(h.tried), T`แบบ`, false],
+    ['clock', T`รอบคำนวณ`, fmt(c.cycles), T`จาก ${fmt(base.cost.cycles)}`, false],
     [
       'energy',
-      'พลังงานจำลอง',
+      T`พลังงานจำลอง`,
       fmt(c.energy),
       (c.energy <= base.cost.energy ? '↓ ' : '↑ ') +
         Math.abs(100 * (1 - c.energy / base.cost.energy)).toFixed(1) +
         '%',
       c.energy <= base.cost.energy,
     ],
-    ['area', 'พื้นที่ชิป', fmt(c.area), '/ ' + config.budget + ' หน่วย', false],
+    ['area', T`พื้นที่ชิป`, fmt(c.area), T`/ ${config.budget} หน่วย`, false],
   ]
     .map(
       ([id, label, value, note, good]) =>
@@ -203,10 +204,10 @@ function render() {
     drawing = drawKey;
   }
   $('facts').innerHTML = [
-    [g.lanes, 'เลนคำนวณ'],
-    [g.banks, 'แบงก์ SRAM'],
-    [g.regs, 'รีจิสเตอร์/เลน'],
-    [g.overlap ? 'เปิด' : 'ปิด', 'ซ้อนงาน'],
+    [g.lanes, T`เลนคำนวณ`],
+    [g.banks, T`แบงก์ SRAM`],
+    [g.regs, T`รีจิสเตอร์/เลน`],
+    [g.overlap ? T`เปิด` : T`ปิด`, T`ซ้อนงาน`],
   ]
     .map(([v, n]) => '<div class="fact"><b>' + v + '</b><span>' + n + '</span></div>')
     .join('');
@@ -216,29 +217,24 @@ function render() {
   $('verified').classList.toggle('bad', !pass);
   $('verified').innerHTML =
     icon(pass ? 'check' : 'close') +
-    'ผ่านการทดสอบ ' +
-    audit.passed +
-    '/' +
-    audit.total +
-    ' ชุด<span>' +
-    lines(b) +
-    ' บรรทัด → ' +
-    b.program.code.length +
-    ' คำสั่ง</span>';
+    T`ผ่านการทดสอบ ${audit.passed}/${audit.total} ชุด` +
+    '<span>' +
+    T`${lines(b)} บรรทัด → ${b.program.code.length} คำสั่ง` +
+    '</span>';
   $('progress').textContent =
-    (running ? 'กำลังคัดเลือก' : done ? 'เสร็จแล้ว' : 'พักอยู่') + ' · ' + last() + '/' + config.generations + ' รุ่น';
+    (running ? T`กำลังคัดเลือก` : done ? T`เสร็จแล้ว` : T`พักอยู่`) + ' · ' + T`${last()}/${config.generations} รุ่น`;
   $('cursor').max = config.generations;
   $('cursor').value = index;
   $('cursor').disabled = running;
   $('prev').disabled = running || !index;
   $('next').disabled = running || index === last();
-  $('genlabel').textContent = 'รุ่น ' + index + ' / ' + config.generations;
+  $('genlabel').textContent = T`รุ่น ${index} / ${config.generations}`;
   graph();
   $('compare').innerHTML = [
-    ['ชิปตั้งต้น', base],
-    ['ชิปคำสั่งพื้นฐานที่เร็วที่สุด', control],
-    ['ชิปคำสั่งพื้นฐานตามเป้าหมายเดียวกัน', matched],
-    ['ชิปที่เลือก · รุ่น ' + index, b],
+    [T`ชิปตั้งต้น`, base],
+    [T`ชิปคำสั่งพื้นฐานที่เร็วที่สุด`, control],
+    [T`ชิปคำสั่งพื้นฐานตามเป้าหมายเดียวกัน`, matched],
+    [T`ชิปที่เลือก · รุ่น ${index}`, b],
   ]
     .map(
       ([name, t]) =>
@@ -249,13 +245,12 @@ function render() {
         '</tr>',
     )
     .join('');
-  const diff = (a, d) =>
-    a === d ? 'เท่ากัน' : (a < d ? 'น้อยลง ' : 'มากขึ้น ') + Math.abs((1 - a / d) * 100).toFixed(1) + '%';
+  const diff = (a, d) => {
+    const p = Math.abs((1 - a / d) * 100).toFixed(1);
+    return a === d ? T`เท่ากัน` : a < d ? T`น้อยลง ${p}%` : T`มากขึ้น ${p}%`;
+  };
   $('verdict').textContent =
-    'เทียบกับชิปคำสั่งพื้นฐานที่ใช้เป้าหมายเดียวกันจากการจัดทรัพยากร 250 แบบ ชิปที่เลือกใช้รอบคำนวณ' +
-    diff(c.cycles, matched.cost.cycles) +
-    ' และใช้พลังงานจำลอง' +
-    diff(c.energy, matched.cost.energy);
+    T`เทียบกับชิปคำสั่งพื้นฐานที่ใช้เป้าหมายเดียวกันจากการจัดทรัพยากร 250 แบบ ชิปที่เลือกใช้รอบคำนวณ${diff(c.cycles, matched.cost.cycles)} และใช้พลังงานจำลอง${diff(c.energy, matched.cost.energy)}`;
 }
 function pause() {
   clearInterval(timer);
@@ -291,7 +286,6 @@ $('run').onclick = () => {
   if (last() < sim.config.generations) return start();
   init({ ...sim.config, seed: (sim.config.seed + 1) >>> 0 }, true);
 };
-$('run').title = 'เมื่อจบรอบแล้ว รอบใหม่จะเพิ่ม Seed ทีละ 1';
 $('metric').onchange = graph;
 function go(i) {
   if (timer === null) {
@@ -348,13 +342,10 @@ $('restore').onclick = () => {
 $('edit').onclick = () => {
   $('editinfo').textContent =
     current().formula +
-    ' · ตัวแปร ' +
-    current().inputs.join(', ') +
-    ' · คำสั่ง ' +
-    selected()
+    ' · ' +
+    T`ตัวแปร ${current().inputs.join(', ')} · คำสั่ง ${selected()
       .rules.map((r) => r.name + '/' + r.arity)
-      .join(', ') +
-    ' (ชื่อ/จำนวนค่า)';
+      .join(', ')} (ชื่อ/จำนวนค่า)`;
   $('restore').click();
   $('editor').showModal();
 };
@@ -367,24 +358,15 @@ $('check').onclick = () => {
     const { input, actual, expected } = t.example;
     el.className = t.passed === t.total ? 'good' : 'bad';
     el.textContent =
-      'ผ่าน ' +
-      t.passed +
-      '/' +
-      t.total +
-      ' ชุด · ' +
-      b.program.code.length +
-      ' คำสั่ง · ' +
-      fmt(b.cost.cycles) +
-      ' รอบจำลอง\n' +
-      (actual === expected ? 'ตัวอย่าง' : 'ตัวอย่างที่ผิด') +
+      T`ผ่าน ${t.passed}/${t.total} ชุด · ${b.program.code.length} คำสั่ง · ${fmt(b.cost.cycles)} รอบจำลอง` +
+      '\n' +
+      (actual === expected ? T`ตัวอย่าง` : T`ตัวอย่างที่ผิด`) +
       '  ' +
       Object.entries(input)
         .map(([k, v]) => k + '=' + v)
         .join(' ') +
-      '\nผลที่ได้ ' +
-      actual +
-      ' · คำตอบอ้างอิง ' +
-      expected;
+      '\n' +
+      T`ผลที่ได้ ${actual} · คำตอบอ้างอิง ${expected}`;
   } catch (e) {
     el.className = 'bad';
     el.textContent = e.message;
@@ -424,3 +406,7 @@ function download(content, ext, type, filename) {
 }
 $('rtl').onclick = () => download(verilog(selected()), 'v', 'text/plain');
 init(Evo.defaults, false);
+I18N.listen(() => {
+  $('board').innerHTML = chipSVG(selected().g);
+  render();
+});

@@ -13,10 +13,12 @@
   const chosen = () => experiment.history[cursor].best;
   const task = () => $('coTask').value;
   const file = () => 'Silica-' + experiment.config.goal + '-S' + experiment.config.seed + '-G' + cursor;
-  const formatChange = (a, b) =>
-    a === b ? 'เท่าเดิม' : (a < b ? 'ลดลง ' : 'เพิ่มขึ้น ') + Math.abs((a / b - 1) * 100).toFixed(1) + '%';
+  const formatChange = (a, b) => {
+    const p = Math.abs((a / b - 1) * 100).toFixed(1);
+    return a === b ? T`เท่าเดิม` : a < b ? T`ลดลง ${p}%` : T`เพิ่มขึ้น ${p}%`;
+  };
   const pct = (n, m) =>
-    n === m ? 'เท่าเดิม' : (n < m ? '↓ ' : '↑ ') + Math.abs((1 - n / m) * 100).toFixed(1) + '%';
+    n === m ? T`เท่าเดิม` : (n < m ? '↓ ' : '↑ ') + Math.abs((1 - n / m) * 100).toFixed(1) + '%';
   const names = {
     baseline: 'รุ่น 0 · คำสั่งพื้นฐาน',
     originalCompiler: 'คอมไพเลอร์ NumLang เดิมบนชิปที่เลือก',
@@ -46,8 +48,8 @@
         : r.name + '[' + a.join(' ') + ']';
   }
   function explain(p) {
-    if (p.action === 'reuse') return 'ใช้ผลลัพธ์เดิมเมื่อนิพจน์ซ้ำ';
-    if (p.action === 'schedule') return p.order === 'right' ? 'คำนวณฝั่งขวาก่อน' : 'คำนวณนิพจน์ที่ยาวกว่าก่อน';
+    if (p.action === 'reuse') return T`ใช้ผลลัพธ์เดิมเมื่อนิพจน์ซ้ำ`;
+    if (p.action === 'schedule') return p.order === 'right' ? T`คำนวณฝั่งขวาก่อน` : T`คำนวณนิพจน์ที่ยาวกว่าก่อน`;
     return (
       formula(p.from) +
       ' → ' +
@@ -82,10 +84,8 @@
     $('coGraph').innerHTML =
       '<svg viewBox="0 0 ' +
       w +
-      ' 126" aria-label="รุ่น ' +
-      cursor +
-      ' ค่า ' +
-      fmt(values[cursor]) +
+      ' 126" aria-label="' +
+      T`รุ่น ${cursor} ค่า ${fmt(values[cursor])}` +
       '"><defs><linearGradient id="coShade" x2="0" y2="1"><stop stop-color="#7754ed" stop-opacity=".17"/><stop offset="1" stop-color="#7754ed" stop-opacity=".015"/></linearGradient></defs>' +
       grid +
       '<polygon fill="url(#coShade)" points="55,119 ' +
@@ -116,17 +116,17 @@
       item = b.workloads[task()],
       p = item.program;
     $('coSource').textContent = item.source;
-    $('coLength').textContent = item.source.length + ' อักขระ';
+    $('coLength').textContent = T`${item.source.length} อักขระ`;
     $('coForms').innerHTML =
       s.grammar
         .map((r) => '<div><code>' + example(r) + '</code><small>' + formula(r.pat) + '</small></div>')
-        .join('') || 'ใช้ mul, add, sub และ relu';
+        .join('') || T`ใช้ mul, add, sub และ relu`;
     $('coPasses').innerHTML =
       s.passes.map((p, i) => '<div><b>' + (i + 1) + '</b><span>' + explain(p) + '</span></div>').join('') ||
-      '<div>แปลตามลำดับเดิม</div>';
-    $('coCount').textContent = s.passes.length + ' กฎ';
+      '<div>' + T`แปลตามลำดับเดิม` + '</div>';
+    $('coCount').textContent = T`${s.passes.length} กฎ`;
     $('coAssembly').textContent = Evo.sourceOf(p.code);
-    $('coBytes').textContent = p.code.length + ' คำสั่ง · ' + p.bytes.length + ' ไบต์';
+    $('coBytes').textContent = T`${p.code.length} คำสั่ง · ${p.bytes.length} ไบต์`;
     $('coArea').textContent = b.metrics.area + ' / ' + experiment.config.budget;
     const h = b.g.hardware;
     $('coBoard').innerHTML = chipSVG(h)
@@ -134,17 +134,13 @@
       .replace(/url\(#/g, 'url(#joint-');
     $('coSilicon').innerHTML =
       '<div>' +
-      h.lanes +
-      ' เลน · ' +
-      h.banks +
-      ' แบงก์ · ' +
-      h.regs +
-      ' รีจิสเตอร์ต่อเลน</div>' +
+      T`${h.lanes} เลน · ${h.banks} แบงก์ · ${h.regs} รีจิสเตอร์ต่อเลน` +
+      '</div>' +
       s.ops
         .slice(4)
         .map((r) => '<code>' + r.name + ' = ' + r.expr + '</code>')
         .join('');
-    $('coOverlap').textContent = h.overlap ? 'เปิดซ้อนงาน' : 'ปิดซ้อนงาน';
+    $('coOverlap').textContent = h.overlap ? T`เปิดซ้อนงาน` : T`ปิดซ้อนงาน`;
   }
   function render() {
     const current = experiment.history[cursor],
@@ -154,36 +150,34 @@
     const running = tick !== null,
       done = latest() === conf.generations;
     $('coDesc').textContent =
-      '3 โจทย์ร่วมกัน  ·  ' +
-      (conf.goal === 'general' ? 'เผื่องานใหม่ +12 สูตร' : goals[conf.goal]) +
-      '  ·  งบพื้นที่ ' +
-      conf.budget +
+      T`3 โจทย์ร่วมกัน` +
+      '  ·  ' +
+      (conf.goal === 'general' ? T`เผื่องานใหม่ +12 สูตร` : tr(goals[conf.goal])) +
+      '  ·  ' +
+      T`งบพื้นที่ ${conf.budget}` +
       '  ·  Seed ' +
       conf.seed;
     $('coRun').innerHTML =
       icon(running ? 'stop' : 'play') +
       (running
-        ? 'หยุดชั่วคราว'
+        ? T`หยุดชั่วคราว`
         : done
           ? latest() === 500
-            ? 'ครบ 500 รุ่น'
-            : 'พัฒนาต่อ ' + Math.min(20, 500 - latest()) + ' รุ่น'
-          : 'ทดลองต่อ');
+            ? T`ครบ 500 รุ่น`
+            : T`พัฒนาต่อ ${Math.min(20, 500 - latest())} รุ่น`
+          : T`ทดลองต่อ`);
     $('coRun').disabled = done && latest() === 500;
     for (const id of ['coSave', 'coSettings', 'coLoad', 'coJS', 'coRTL', 'coEdit', 'coCursor'])
       $(id).disabled = running;
     $('coStatus').textContent =
-      (running ? 'กำลังคัดเลือก' : done ? 'เสร็จแล้ว' : 'หยุดชั่วคราว') +
+      (running ? T`กำลังคัดเลือก` : done ? T`เสร็จแล้ว` : T`หยุดชั่วคราว`) +
       ' · ' +
-      latest() +
-      '/' +
-      conf.generations +
-      ' รุ่น';
+      T`${latest()}/${conf.generations} รุ่น`;
     $('coStats').innerHTML = [
-      ['dna', 'แบบที่สำรวจ', null],
-      ['clock', 'รอบคำนวณ', 'cycles'],
-      ['energy', 'พลังงานจำลอง', 'energy'],
-      ['code', 'ไบต์โค้ด (ไบต์)', 'bytes'],
+      ['dna', T`แบบที่สำรวจ`, null],
+      ['clock', T`รอบคำนวณ`, 'cycles'],
+      ['energy', T`พลังงานจำลอง`, 'energy'],
+      ['code', T`ไบต์โค้ด (ไบต์)`, 'bytes'],
     ]
       .map(([symbol, label, k]) => {
         const v = k ? b.metrics[k] : current.tried,
@@ -197,7 +191,7 @@
           '</strong><small class="' +
           (k && v < init ? 'good' : '') +
           '">' +
-          (k ? pct(v, init) + ' จากรุ่น 0' : 'รุ่น ' + cursor) +
+          (k ? T`${pct(v, init)} จากรุ่น 0` : T`รุ่น ${cursor}`) +
           '</small></div>'
         );
       })
@@ -207,64 +201,44 @@
     $('coCursor').value = cursor;
     $('coNext').disabled = running || cursor === latest();
     $('coPrev').disabled = running || cursor === 0;
-    $('coGen').textContent = 'รุ่น ' + cursor + ' / ' + latest();
+    $('coGen').textContent = T`รุ่น ${cursor} / ${latest()}`;
     trend();
     const check = joint.audit(b, conf.seed),
       ok = check.passed === check.total && check.original === check.total;
     $('coChecks').className = 'row ' + (ok ? 'good' : 'bad');
     $('coChecks').innerHTML =
       icon(ok ? 'check' : 'close') +
-      '<span>สูตรใหม่ ' +
-      check.passed +
-      '/' +
-      check.total +
-      ' · NumLang เดิม ' +
-      check.original +
-      '/' +
-      check.total +
-      '</span><small class="push">เกินงบ ' +
-      current.overBudget +
-      ' แบบ · คำนวณผิด ' +
-      current.invalid +
-      ' แบบ</small>';
-    if (running) $('transferImpact').textContent = 'ตรวจเมื่อหยุดหรือจบรอบ';
+      '<span>' +
+      T`สูตรใหม่ ${check.passed}/${check.total} · NumLang เดิม ${check.original}/${check.total}` +
+      '</span><small class="push">' +
+      T`เกินงบ ${current.overBudget} แบบ · คำนวณผิด ${current.invalid} แบบ` +
+      '</small>';
+    if (running) $('transferImpact').textContent = T`ตรวจเมื่อหยุดหรือจบรอบ`;
     else {
       const report = heldOut(b);
       $('transferImpact').textContent =
-        'ตอบถูก ' +
-        fmt(report.passed) +
-        '/' +
-        fmt(report.checks) +
-        ' กรณี · รอบรวม' +
-        formatChange(report.selected.cycles, report.baseline.cycles) +
-        ' · พลังงานรวม' +
-        formatChange(report.selected.energy, report.baseline.energy) +
-        ' เมื่อเทียบกับรุ่น 0 · เร็วขึ้น ' +
-        report.faster +
-        ' สูตร เท่าเดิม ' +
-        report.equal +
-        ' สูตร ช้าลง ' +
-        report.slower +
-        ' สูตร';
+        T`ตอบถูก ${fmt(report.passed)}/${fmt(report.checks)} กรณี` +
+        ' · ' +
+        T`รอบรวม${formatChange(report.selected.cycles, report.baseline.cycles)} · พลังงานรวม${formatChange(report.selected.energy, report.baseline.energy)} เมื่อเทียบกับรุ่น 0` +
+        ' · ' +
+        T`เร็วขึ้น ${report.faster} สูตร เท่าเดิม ${report.equal} สูตร ช้าลง ${report.slower} สูตร`;
     }
     const rows = joint.comparisons(base, b);
     $('coCompare').innerHTML = Object.entries(rows)
       .map(
         ([k, m]) =>
           '<tr>' +
-          [names[k], ...['cycles', 'energy', 'instructions', 'bytes', 'chars', 'area'].map((n) => fmt(m[n]))]
+          [
+            tr(names[k]),
+            ...['cycles', 'energy', 'instructions', 'bytes', 'chars', 'area'].map((n) => fmt(m[n])),
+          ]
             .map((x) => '<td>' + x + '</td>')
             .join('') +
           '</tr>',
       )
       .join('');
     $('coImpact').textContent =
-      'เทียบกับรุ่น 0 จำนวนรอบ' +
-      formatChange(b.metrics.cycles, base.metrics.cycles) +
-      ' พลังงาน' +
-      formatChange(b.metrics.energy, base.metrics.energy) +
-      ' และความยาวซอร์ส' +
-      formatChange(b.metrics.chars, base.metrics.chars);
+      T`เทียบกับรุ่น 0 จำนวนรอบ${formatChange(b.metrics.cycles, base.metrics.cycles)} พลังงาน${formatChange(b.metrics.energy, base.metrics.energy)} และความยาวซอร์ส${formatChange(b.metrics.chars, base.metrics.chars)}`;
   }
   function stop() {
     clearInterval(tick);
@@ -344,7 +318,7 @@
       experiment = restored;
       go(latest());
     } catch {
-      alert('เปิดผลไม่ได้ กรุณาใช้ไฟล์ JSON จากแท็บวิวัฒนาการร่วมเวอร์ชันนี้');
+      alert(T`เปิดผลไม่ได้ กรุณาใช้ไฟล์ JSON จากแท็บวิวัฒนาการร่วมเวอร์ชันนี้`);
     } finally {
       e.target.value = '';
     }
@@ -380,23 +354,20 @@
       const a = Evo.audit({ task: task(), seed: experiment.config.seed }, { program });
       result.className = a.passed === a.total ? 'good' : 'bad';
       result.textContent =
-        'ตรงกับโจทย์ ' +
-        a.passed +
-        '/' +
-        a.total +
-        ' ชุด · ' +
-        program.bytes.length +
-        ' ไบต์\n' +
+        T`ตรงกับโจทย์ ${a.passed}/${a.total} ชุด` +
+        ' · ' +
+        T`${program.bytes.length} ไบต์` +
+        '\n' +
         Evo.sourceOf(program.code) +
-        '\nตัวอย่าง ' +
+        '\n' +
+        T`ตัวอย่าง` +
+        ' ' +
         JSON.stringify(a.example.input) +
-        '\nผลที่ได้ ' +
-        a.example.actual +
-        ' · ค่าที่คาด ' +
-        a.example.expected;
+        '\n' +
+        T`ผลที่ได้ ${a.example.actual} · คำตอบอ้างอิง ${a.example.expected}`;
     } catch (err) {
       result.className = 'bad';
-      result.textContent = 'แปลหรือรันไม่สำเร็จ · ' + err.message;
+      result.textContent = T`แปลหรือรันไม่สำเร็จ` + ' · ' + err.message;
     }
   };
   window.addEventListener('resize', trend);
@@ -406,4 +377,5 @@
   });
   experiment.finish();
   go(latest());
+  I18N.listen(render);
 })();

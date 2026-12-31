@@ -7,12 +7,12 @@
   const topology = (b) =>
     [b.net.weights[0][0].w.length, ...b.net.weights.map((layer) => layer.length)].join(' → ');
   const isImage = () => run.config.dataset === 'digits';
-  const unit = () => (isImage() ? 'ภาพ' : 'จุด');
+  const unit = () => (isImage() ? T`ภาพ` : T`จุด`);
   const selection = { elite: 'เลือกตัวที่ดีที่สุด', uniform: 'สุ่มเท่ากัน', rank: 'ถ่วงตามอันดับ', tournament: 'แข่งขัน' };
   const policyName = (p) =>
-    selection[p.selection] +
+    tr(selection[p.selection]) +
     (p.selection === 'tournament'
-      ? ' ' + p.pressure + ' ตัว'
+      ? ' ' + T`${p.pressure} ตัว`
       : p.selection === 'rank'
         ? ' × ' + p.pressure / 2
         : '');
@@ -95,22 +95,22 @@
       ctx.fillStyle = bad ? '#c2410c' : '#5b6078';
       ctx.fillText(bad ? row.label + ' → ' + label : label, x + w / 2, y + 90);
     });
-    const summary = 'ทายผิด ' + wrong.length + ' จาก ' + rows.length + ' ภาพ';
-    map.setAttribute('aria-label', 'ภาพตัวเลขและผลทาย ' + summary);
-    if (!point) return ($('metaPoint').textContent = summary + ' เรียงไว้ก่อน (เฉลย → ที่ทาย)');
+    const summary = T`ทายผิด ${wrong.length} จาก ${rows.length} ภาพ`;
+    map.setAttribute('aria-label', T`ภาพตัวเลขและผลทาย` + ' ' + summary);
+    if (!point) return ($('metaPoint').textContent = summary + ' ' + T`เรียงไว้ก่อน (เฉลย → ที่ทาย)`);
     const out = M.execute(b.net, b.deployment, point.v).map((x) => x / b.net.scale),
       best = N.classify(out),
       top = Math.max(...out),
       total = out.reduce((sum, x) => sum + Math.exp(x - top), 0);
-    $('metaPoint').textContent = 'ทาย ' + best + ' · เฉลย ' + point.label + ' · มั่นใจ ' + percent(1 / total);
+    $('metaPoint').textContent = T`ทาย ${best} · เฉลย ${point.label} · มั่นใจ ${percent(1 / total)}`;
   }
   function drawMap() {
     const b = chosen(),
       net = b.net;
-    $('metaMapTitle').textContent = isImage() ? 'ตัวเลขที่ AI อ่าน' : 'ขอบเขตการจำแนก';
+    $('metaMapTitle').textContent = isImage() ? T`ตัวเลขที่ AI อ่าน` : T`ขอบเขตการจำแนก`;
     for (const e of document.querySelectorAll('.planeOnly')) e.hidden = isImage();
     if (isImage()) return drawDigits();
-    map.setAttribute('aria-label', 'ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่');
+    map.setAttribute('aria-label', T`ภาพพื้นที่ทำนายสองกลุ่ม คลิกเพื่อทดลองทำนายจุดใหม่`);
     fillSurface(net);
     ctx.drawImage(bg, 0, 0, map.width, map.height);
     ctx.lineWidth = 1.2;
@@ -143,8 +143,8 @@
       dot(point.x, point.y, 13, 'white', '#1a193a', 3);
       dot(point.x, point.y, 8, score >= 0 ? orange : violet, 'white', 1);
       $('metaPoint').textContent =
-        'กลุ่ม ' + Number(score >= 0) + ' · P(1) ' + percent(1 / (1 + Math.exp(-score)));
-    } else $('metaPoint').textContent = 'คลิกจุดเพื่อทำนาย';
+        T`กลุ่ม ${Number(score >= 0)}` + ' · P(1) ' + percent(1 / (1 + Math.exp(-score)));
+    } else $('metaPoint').textContent = T`คลิกจุดเพื่อทำนาย`;
   }
   map.onclick = (e) => {
     const box = map.getBoundingClientRect();
@@ -172,12 +172,13 @@
       lines = Math.ceil(neurons.length / columns),
       size = Math.min(62, 250 / lines, 540 / columns),
       cell = (size - 8) / 8;
-    let svg = '<svg viewBox="0 0 600 326" role="img" aria-label="น้ำหนักชั้นแรก ' + neurons.length + ' นิวรอน">';
+    let svg =
+      '<svg viewBox="0 0 600 326" role="img" aria-label="' + T`น้ำหนักชั้นแรก ${neurons.length} นิวรอน` + '">';
     neurons.forEach(({ w }, n) => {
       const x = 300 + ((n % columns) - columns / 2) * size + 4,
         y = 140 + (Math.floor(n / columns) - lines / 2) * size + 4,
         peak = Math.max(1, ...w.map(Math.abs));
-      svg += '<g><title>นิวรอน ' + (n + 1) + '</title>';
+      svg += '<g><title>' + T`นิวรอน ${n + 1}` + '</title>';
       svg +=
         '<rect x="' + x + '" y="' + y + '" width="' + cell * 8 + '" height="' + cell * 8 + '" fill="white"/>';
       w.forEach((v, i) => {
@@ -201,7 +202,9 @@
     });
     $('networkDiagram').innerHTML =
       svg +
-      '<text x="300" y="306" font-size="14" fill="#565e7b" text-anchor="middle">น้ำหนัก 64 พิกเซลของนิวรอนชั้นแรกแต่ละตัว</text></svg>';
+      '<text x="300" y="306" font-size="14" fill="#565e7b" text-anchor="middle">' +
+      T`น้ำหนัก 64 พิกเซลของนิวรอนชั้นแรกแต่ละตัว` +
+      '</text></svg>';
   }
   function diagram(b) {
     if (isImage()) return weightMaps(b);
@@ -212,7 +215,9 @@
       148 + (i - (sizes[l] - 1) / 2) * Math.min(76, 211 / Math.max(1, sizes[l] - 1)),
     ];
     let svg =
-      '<svg viewBox="0 0 600 326" role="img" aria-label="โครงข่าย ' +
+      '<svg viewBox="0 0 600 326" role="img" aria-label="' +
+      T`โครงข่าย` +
+      ' ' +
       topology(b) +
       '"><defs><pattern id="netDots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#d0d5e8"/></pattern></defs><rect width="600" height="326" fill="url(#netDots)"/>';
     for (const [l, layer] of net.weights.entries())
@@ -291,7 +296,7 @@
         '<text text-anchor="middle" x="' +
         x +
         '" y="292" font-size="14" fill="#565e7b">' +
-        (l === 0 ? 'อินพุต' : l === sizes.length - 1 ? 'ผลลัพธ์' : 'ReLU × ' + n) +
+        (l === 0 ? T`อินพุต` : l === sizes.length - 1 ? T`ผลลัพธ์` : 'ReLU × ' + n) +
         '</text>';
     });
     $('networkDiagram').innerHTML = svg + '</svg>';
@@ -321,7 +326,7 @@
   };
   const showField = (field, v) =>
     Array.isArray(v)
-      ? v.map((k) => words[k]).join(' · ')
+      ? v.map((k) => tr(words[k])).join(' · ')
       : ['mix', 'splice'].includes(field)
         ? Math.round(100 * v) + '%'
         : v;
@@ -330,15 +335,11 @@
       C = SilicaCore,
       selected = c?.trials[0].program || C.base;
     const tag = (p) => 'K' + p.id;
-    $('coreWinner').textContent = 'รอบ ' + h.round + ' · ' + tag(selected);
+    $('coreWinner').textContent = T`รอบ ${h.round}` + ' · ' + tag(selected);
     $('coreDetails').hidden = !c;
     $('coreNote').textContent = c
-      ? 'เลือกดูสูตรที่แข่งกันในรอบนี้ · ' +
-        tag(selected) +
-        ' ชนะด้วยคะแนนชุด B ' +
-        c.trials[0].judge.toFixed(5) +
-        ' (ยิ่งต่ำยิ่งดี)'
-      : 'เริ่มจากสูตร K1 และโมเดลตั้งต้น 8 แบบ';
+      ? T`เลือกดูสูตรที่แข่งกันในรอบนี้ · ${tag(selected)} ชนะด้วยคะแนนชุด B ${c.trials[0].judge.toFixed(5)} (ยิ่งต่ำยิ่งดี)`
+      : T`เริ่มจากสูตร K1 และโมเดลตั้งต้น 8 แบบ`;
     const tabs = $('coreTabs');
     tabs.replaceChildren();
     const options = c ? [...c.trials.map((t) => t.program), C.base] : [C.base];
@@ -346,9 +347,9 @@
       const p = options[i];
       Array.from(tabs.children).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
       $('coreInfo').innerHTML = [
-        ['เกณฑ์เลือกโมเดล · ' + tag(p), C.expression(p.quality) + ' + 0.04 × ' + C.expression(p.cost)],
-        ['วิธีปรับน้ำหนักระหว่างฝึก', C.expression(p.update)],
-        ['รางวัลสำหรับกฎชั้นนอก', C.expression(p.credit)],
+        [T`เกณฑ์เลือกโมเดล` + ' · ' + tag(p), C.expression(p.quality) + ' + 0.04 × ' + C.expression(p.cost)],
+        [T`วิธีปรับน้ำหนักระหว่างฝึก`, C.expression(p.update)],
+        [T`รางวัลสำหรับกฎชั้นนอก`, C.expression(p.credit)],
       ]
         .map(([label, formula]) => '<div>' + label + '<code>' + formula + '</code></div>')
         .join('');
@@ -361,23 +362,18 @@
       const points = c.measurements[nominee].features;
       const ownScore = C.evaluateFormula(p, points);
       const lineage = p.parent
-        ? 'สืบจาก K' + p.parent + (p.donor ? ' และรับส่วนหนึ่งจาก K' + p.donor.id : '')
-        : 'สูตรตั้งต้น';
-      $('coreVerdict').textContent =
-        tag(p) +
-        ' ' +
-        lineage +
-        ' เลือก M' +
-        (nominee + 1) +
-        ' ด้วยคะแนนชุด A ' +
-        ownScore.toFixed(6) +
-        (p === C.base
-          ? ''
-          : nominee === c.reference
-            ? ' เหมือนสูตรตั้งต้น'
-            : ' ต่างจากสูตรตั้งต้นที่เลือก M' + (c.reference + 1)) +
-        ' · โมเดลที่แสดงฝึกด้วย ' +
-        C.expression(h.core.best.g.arch.update || 'adam');
+        ? p.donor
+          ? T`สืบจาก K${p.parent} และรับส่วนหนึ่งจาก K${p.donor.id}`
+          : T`สืบจาก K${p.parent}`
+        : T`สูตรตั้งต้น`;
+      $('coreVerdict').textContent = [
+        tag(p) + ' · ' + lineage,
+        T`เลือก M${nominee + 1} ด้วยคะแนนชุด A ${ownScore.toFixed(6)}`,
+        ...(p === C.base
+          ? []
+          : [nominee === c.reference ? T`เหมือนสูตรตั้งต้น` : T`ต่างจากสูตรตั้งต้นที่เลือก M${c.reference + 1}`]),
+        T`โมเดลที่แสดงฝึกด้วย ${C.expression(h.core.best.g.arch.update || 'adam')}`,
+      ].join(' · ');
       $('coreCaution').hidden = C.usesTime(p, points);
       $('coreChoices').innerHTML = c.measurements
         .map(({ features, judge }, j) => ({
@@ -407,11 +403,11 @@
         )
         .join('');
       $('coreSelected').textContent =
-        '5 อันดับแรกตามสูตร ' + tag(p) + ' · เปรียบเทียบอันดับภายในแต่ละสูตร เพราะคะแนนต่างสูตรใช้สเกลต่างกัน';
+        T`5 อันดับแรกตามสูตร ${tag(p)} · เปรียบเทียบอันดับภายในแต่ละสูตร เพราะคะแนนต่างสูตรใช้สเกลต่างกัน`;
     }
     options.forEach((p, i) => {
       const b = document.createElement('button');
-      b.textContent = c && i < c.trials.length ? tag(p) + (i === 0 ? ' · ชนะ' : '') : 'สูตรตั้งต้น';
+      b.textContent = c && i < c.trials.length ? tag(p) + (i === 0 ? ' · ' + T`ชนะ` : '') : T`สูตรตั้งต้น`;
       b.onclick = () => show(i);
       tabs.append(b);
     });
@@ -435,14 +431,14 @@
   }
   function rules(h, selected) {
     const winner = h.core.board[0]?.rule;
-    $('ruleWinner').textContent = winner ? 'รอบ ' + h.round + ' · R' + winner.id : 'รอบ ' + h.round;
+    $('ruleWinner').textContent = T`รอบ ${h.round}` + (winner ? ' · R' + winner.id : '');
     $('ruleDetails').hidden = !winner;
     $('ruleLine').replaceChildren();
     $('ruleInfo').replaceChildren();
     if (!winner) {
       $('ruleNote').textContent = h.round
-        ? 'ทุกวิธีทดลองด้วยกลยุทธ์เดียวกันก่อน กฎทั้ง 4 จะเริ่มสร้างผลงานในรอบที่ 2'
-        : 'เริ่มจากโครงข่าย 8 แบบ รอผลรุ่นลูกชุดแรกเพื่อนำไปสร้างกลยุทธ์';
+        ? T`ทุกวิธีทดลองด้วยกลยุทธ์เดียวกันก่อน กฎทั้ง 4 จะเริ่มสร้างผลงานในรอบที่ 2`
+        : T`เริ่มจากโครงข่าย 8 แบบ รอผลรุ่นลูกชุดแรกเพื่อนำไปสร้างกลยุทธ์`;
       return;
     }
     const byId = new Map(
@@ -454,11 +450,7 @@
       c = rule.code,
       parent = byId.get(rule.parent);
     $('ruleNote').textContent =
-      'เลือกกฎในสายตระกูลหลักเพื่อดูวิธีสร้างรุ่นลูก · R' +
-      winner.id +
-      ' ชนะรอบนี้และเก็บกฎเดิมไว้ ' +
-      winner.code.keep +
-      ' จาก 4 กฎ';
+      T`เลือกกฎในสายตระกูลหลักเพื่อดูวิธีสร้างรุ่นลูก · R${winner.id} ชนะรอบนี้และเก็บกฎเดิมไว้ ${winner.code.keep} จาก 4 กฎ`;
     for (const p of chain) {
       const b = document.createElement('button');
       b.textContent = 'R' + p.id;
@@ -470,38 +462,39 @@
     const weights = [...new Set(c.reward)]
       .map(
         (k) =>
-          words[k] + ' ' + Math.round((c.reward.filter((v) => v === k).length / c.reward.length) * 100) + '%',
+          tr(words[k]) +
+          ' ' +
+          Math.round((c.reward.filter((v) => v === k).length / c.reward.length) * 100) +
+          '%',
       )
       .join(' · ');
     $('ruleInfo').innerHTML = [
       [
-        'R' + rule.id + ' · สูตรรางวัลภายใน',
+        'R' + rule.id + ' · ' + T`สูตรรางวัลภายใน`,
         weights,
-        'สุ่มจาก ' + c.parents + ' กลยุทธ์แรก · ผสม ' + showField('mix', c.mix) + ' · แก้ ' + c.strength + ' ครั้ง',
+        T`สุ่มจาก ${c.parents} กลยุทธ์แรก · ผสม ${showField('mix', c.mix)} · แก้ ${c.strength} ครั้ง`,
       ],
       [
-        'การคัดกฎเมื่อชนะ',
-        'เก็บ ' + c.keep + ' กฎ · เลือกพ่อแม่จาก ' + c.breeders + ' อันดับแรก',
-        'เริ่มใช้ในรอบ ' + (rule.born + 1),
+        T`การคัดกฎเมื่อชนะ`,
+        T`เก็บ ${c.keep} กฎ · เลือกพ่อแม่จาก ${c.breeders} อันดับแรก`,
+        T`เริ่มใช้ในรอบ ${rule.born + 1}`,
       ],
       [
-        'การแก้สำเนาตัวเอง',
-        'แก้ ' + c.depth + ' ครั้ง · ผสมกฎ ' + showField('splice', c.splice),
-        'โอกาสแก้รายการสุ่มเอง ' +
-          percent(c.rewrite.filter((k) => k === 'rewrite').length / c.rewrite.length) +
-          ' ต่อครั้ง',
+        T`การแก้สำเนาตัวเอง`,
+        T`แก้ ${c.depth} ครั้ง · ผสมกฎ ${showField('splice', c.splice)}`,
+        T`โอกาสแก้รายการสุ่มเอง ${percent(c.rewrite.filter((k) => k === 'rewrite').length / c.rewrite.length)} ต่อครั้ง`,
       ],
     ]
       .map(([k, v, s]) => '<div>' + k + '<strong>' + v + '</strong>' + s + '</div>')
       .join('');
-    $('ruleBefore').textContent = parent ? 'R' + parent.id : 'ที่มา';
+    $('ruleBefore').textContent = parent ? 'R' + parent.id : T`ที่มา`;
     $('ruleAfter').textContent = 'R' + rule.id;
     $('ruleDiff').innerHTML =
       rule.changed
         .map(
           (k) =>
             '<tr><td>' +
-            words[k] +
+            tr(words[k]) +
             '</td><td>' +
             showField(k, parent.code[k]) +
             '</td><td>' +
@@ -509,41 +502,30 @@
             '</td></tr>',
         )
         .join('') ||
-      '<tr><td colspan="3">' + (parent ? 'ไม่มีส่วนที่ต่างจากต้นทางหลังแก้ไข' : 'กฎตั้งต้น') + '</td></tr>';
-    $('ruleOps').textContent =
-      (rule.parent
-        ? 'R' +
-          rule.parent +
-          ' สร้าง R' +
-          rule.id +
-          ' โดยสุ่มแก้ ' +
-          rule.ops.length +
-          ' ครั้งตามลำดับนี้ ' +
-          rule.ops.map((k) => words[k]).join(' → ') +
-          ' · '
-        : '') +
-      (rule.donor ? 'รับ' + words[rule.donor.field] + 'จาก R' + rule.donor.id + ' · ' : '') +
-      'R' +
-      rule.id +
-      ' สุ่มแก้กฎจาก ' +
-      c.rewrite.length +
-      ' ช่อง ได้แก่ ' +
-      showField('rewrite', c.rewrite) +
-      ' โดยช่องที่ซ้ำจะเพิ่มโอกาสถูกเลือก';
+      '<tr><td colspan="3">' + (parent ? T`ไม่มีส่วนที่ต่างจากต้นทางหลังแก้ไข` : T`กฎตั้งต้น`) + '</td></tr>';
+    $('ruleOps').textContent = [
+      ...(rule.parent
+        ? [
+            T`R${rule.parent} สร้าง R${rule.id} โดยสุ่มแก้ ${rule.ops.length} ครั้งตามลำดับนี้ ${rule.ops.map((k) => tr(words[k])).join(' → ')}`,
+          ]
+        : []),
+      ...(rule.donor ? [T`รับ${tr(words[rule.donor.field])}จาก R${rule.donor.id}`] : []),
+      T`R${rule.id} สุ่มแก้กฎจาก ${c.rewrite.length} ช่อง ได้แก่ ${showField('rewrite', c.rewrite)} โดยช่องที่ซ้ำจะเพิ่มโอกาสถูกเลือก`,
+    ].join(' · ');
   }
   function strategy(h) {
     const p = h.core.strategy;
-    $('metaWinner').textContent = h.round ? 'รอบ ' + h.round : 'เริ่มต้น';
+    $('metaWinner').textContent = h.round ? T`รอบ ${h.round}` : T`เริ่มต้น`;
     $('metaPolicy').innerHTML = [
-      ['คัดพ่อแม่', policyName(p)],
-      ['โอกาสผสม', Math.round(p.cross * 100) + '%'],
-      ['แก้ต่อตัว', p.steps + ' ครั้ง'],
-      ['ตัวเลือกการกลายพันธุ์', p.edits.length + ' ช่อง'],
+      [T`คัดพ่อแม่`, policyName(p)],
+      [T`โอกาสผสม`, Math.round(p.cross * 100) + '%'],
+      [T`แก้ต่อตัว`, T`${p.steps} ครั้ง`],
+      [T`ตัวเลือกการกลายพันธุ์`, T`${p.edits.length} ช่อง`],
     ]
       .map(([k, v]) => '<span>' + k + '<strong>' + v + '</strong></span>')
       .join('');
     const entries = Object.entries(types)
-      .map(([k, [label, color]]) => ({ label, color, n: p.edits.filter((v) => v === k).length }))
+      .map(([k, [label, color]]) => ({ label: tr(label), color, n: p.edits.filter((v) => v === k).length }))
       .filter((x) => x.n);
     $('mutationBar').innerHTML = entries
       .map((t) => '<div style="background:' + t.color + ';flex:' + t.n + '"></div>')
@@ -577,7 +559,7 @@
               .join('') +
             '</tr>',
         )
-        .join('') || '<tr><td colspan="6">ยังไม่ได้สร้างรุ่นลูก</td></tr>';
+        .join('') || '<tr><td colspan="6">' + T`ยังไม่ได้สร้างรุ่นลูก` + '</td></tr>';
   }
   function chart() {
     const w = Math.max(285, $('metaChart').clientWidth),
@@ -600,7 +582,7 @@
       y = (v) => (hi === lo ? 76 : 18 + ((hi - v) * 114) / (hi - lo));
     const num = (v) =>
       metric === 'score' ? v.toFixed(4) : metric === 'accuracy' ? v.toFixed(1) + '%' : fmt(Math.round(v));
-    let svg = '<svg viewBox="0 0 ' + w + ' 156" aria-label="กราฟเปรียบเทียบสองวิธี">';
+    let svg = '<svg viewBox="0 0 ' + w + ' 156" aria-label="' + T`กราฟเปรียบเทียบสองวิธี` + '">';
     for (const v of new Set([lo, (lo + hi) / 2, hi]))
       svg +=
         '<path d="M58 ' +
@@ -649,16 +631,16 @@
       busy = timer !== null,
       done = latest() === c.rounds;
     $('metaDesc').textContent =
-      N.datasets[c.dataset] + ' · ฝึก ' + c.epochs + ' Epoch · งบพื้นที่ ' + c.budget + ' · Seed ' + c.seed;
+      tr(N.datasets[c.dataset]) + ' · ' + T`ฝึก ${c.epochs} Epoch · งบพื้นที่ ${c.budget}` + ' · Seed ' + c.seed;
     $('metaRun').innerHTML =
       icon(busy ? 'stop' : 'play') +
       (busy
-        ? 'หยุดชั่วคราว'
+        ? T`หยุดชั่วคราว`
         : !done
-          ? 'ทดลองต่อ'
+          ? T`ทดลองต่อ`
           : latest() === 80
-            ? 'ครบ 80 รอบ'
-            : 'พัฒนาต่อ ' + Math.min(8, 80 - latest()) + ' รอบ');
+            ? T`ครบ 80 รอบ`
+            : T`พัฒนาต่อ ${Math.min(8, 80 - latest())} รอบ`);
     $('metaRun').disabled = done && latest() === 80;
     for (const id of [
       'metaCursor',
@@ -671,10 +653,10 @@
     ])
       $(id).disabled = busy;
     $('metaSummary').innerHTML = [
-      ['check', 'แม่นยำชุดทดสอบ', percent(a.accuracy), a.correct + ' / ' + a.total + ' ' + unit()],
-      ['dna', 'พารามิเตอร์', b.net.count, 'ค่า'],
-      ['clock', 'รอบคำนวณจำลอง', fmt(b.deployment.cost.cycles), 'ต่อ 256 ' + unit()],
-      ['compare', 'จำนวนที่ลองต่อวิธี', fmt(h.attempts), 'แบบรวมซ้ำ'],
+      ['check', T`แม่นยำชุดทดสอบ`, percent(a.accuracy), a.correct + ' / ' + a.total + ' ' + unit()],
+      ['dna', T`พารามิเตอร์`, b.net.count, T`ค่า`],
+      ['clock', T`รอบคำนวณจำลอง`, fmt(b.deployment.cost.cycles), T`ต่อ 256 ${unit()}`],
+      ['compare', T`จำนวนที่ลองต่อวิธี`, fmt(h.attempts), T`แบบรวมซ้ำ`],
     ]
       .map(
         ([symbol, label, value, note]) =>
@@ -695,18 +677,18 @@
     rules(h);
     strategy(h);
     chart();
-    $('metaProgress').textContent = (busy ? 'กำลังคัดเลือก' : '') + ' ' + latest() + '/' + c.rounds + ' รอบ';
+    $('metaProgress').textContent = (busy ? T`กำลังคัดเลือก` + ' ' : '') + T`${latest()}/${c.rounds} รอบ`;
     $('metaCursor').max = latest();
     $('metaCursor').value = cursor;
     $('metaPrev').disabled = busy || cursor === 0;
     $('metaNext').disabled = busy || cursor === latest();
-    $('metaRound').textContent = 'รอบ ' + cursor + ' / ' + latest();
+    $('metaRound').textContent = T`รอบ ${cursor} / ${latest()}`;
     $('metaCompare').innerHTML = [
-      ['เริ่มต้น', run.history[0].core.best],
-      ['คงที่', h.fixed.best],
-      ['ปรับกลยุทธ์', h.adaptive.best],
-      ['ปรับกฎชั้นนอก', f],
-      ['ปรับแกน', b],
+      [T`เริ่มต้น`, run.history[0].core.best],
+      [T`คงที่`, h.fixed.best],
+      [T`ปรับกลยุทธ์`, h.adaptive.best],
+      [T`ปรับกฎชั้นนอก`, f],
+      [T`ปรับแกน`, b],
     ]
       .map(
         ([label, t]) =>
@@ -727,37 +709,27 @@
       .join('');
     const advantage = a.correct - fa.correct,
       diff = b.deployment.cost.cycles - f.deployment.cost.cycles;
-    $('metaConclusion').textContent =
-      'เมื่อเทียบกับรุ่นปรับกฎชั้นนอก รุ่นปรับแกนทำนายถูก' +
-      (advantage === 0
-        ? 'เท่ากัน'
-        : (advantage > 0 ? 'มากขึ้น ' : 'น้อยลง ') + Math.abs(advantage) + ' ' + unit()) +
-      ' และใช้รอบจำลอง' +
-      (diff === 0 ? 'เท่ากัน' : (diff > 0 ? 'เพิ่มขึ้น ' : 'ลดลง ') + fmt(Math.abs(diff)) + ' รอบ');
+    const right =
+        advantage === 0
+          ? T`เท่ากัน`
+          : advantage > 0
+            ? T`มากขึ้น ${advantage} ${unit()}`
+            : T`น้อยลง ${-advantage} ${unit()}`,
+      cost = diff === 0 ? T`เท่ากัน` : diff > 0 ? T`เพิ่มขึ้น ${fmt(diff)} รอบ` : T`ลดลง ${fmt(-diff)} รอบ`;
+    $('metaConclusion').textContent = T`เมื่อเทียบกับรุ่นปรับกฎชั้นนอก รุ่นปรับแกนทำนายถูก${right} และใช้รอบจำลอง${cost}`;
     const d = b.deployment,
       g = b.g;
     $('metaISA').textContent =
-      'อัตราเรียนรู้ ' +
-      g.arch.rate +
+      T`อัตราเรียนรู้ ${g.arch.rate} · ${g.hardware.lanes} เลน · ${g.hardware.banks} แบงก์ · พื้นที่ ${d.cost.area}/${c.budget} · ${g.compiler.length} กฎแปล` +
       ' · ' +
-      g.hardware.lanes +
-      ' เลน · ' +
-      g.hardware.banks +
-      ' แบงก์ · พื้นที่ ' +
-      d.cost.area +
-      '/' +
-      c.budget +
-      ' · ' +
-      g.compiler.length +
-      ' กฎแปล · ' +
       d.spec.ops.map((o) => o.name).join(' / ');
     let layer = 1;
     $('metaKernels').innerHTML = d.kernels
       .map(
         (k) =>
           '<tr><td>' +
-          (layer === b.net.weights.length ? 'ผลลัพธ์' : 'ซ่อน ' + layer) +
-          (k.part ? ' · บวกสะสม' : (layer++, '')) +
+          (layer === b.net.weights.length ? T`ผลลัพธ์` : T`ซ่อน ${layer}`) +
+          (k.part ? ' · ' + T`บวกสะสม` : (layer++, '')) +
           '</td><td>' +
           k.source +
           '</td><td>' +
@@ -767,7 +739,7 @@
           '</td></tr>',
       )
       .join('');
-    $('metaVerified').textContent = 'ผลดิบจาก VM ตรงกับโครงข่าย ' + a.matches + '/' + a.total + ' ' + unit();
+    $('metaVerified').textContent = T`ผลดิบจาก VM ตรงกับโครงข่าย ${a.matches}/${a.total} ${unit()}`;
   }
   function go(i) {
     if (timer === null) {
@@ -853,7 +825,7 @@
       point = null;
       go(latest());
     } catch {
-      alert('เปิดผลไม่ได้ เลือก JSON ที่บันทึกจากแท็บโครงข่าย AI เวอร์ชันนี้');
+      alert(T`เปิดผลไม่ได้ เลือก JSON ที่บันทึกจากแท็บโครงข่าย AI เวอร์ชันนี้`);
     } finally {
       e.target.value = '';
     }
@@ -867,4 +839,5 @@
   });
   run.finish();
   go(latest());
+  I18N.listen(render);
 })();

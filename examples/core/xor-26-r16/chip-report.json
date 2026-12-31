@@ -1,0 +1,28 @@
+{
+  "model": "2 -> 8 -> 1",
+  "lanes": 2,
+  "samples": 256,
+  "scoresMatched": 256,
+  "correct": 249,
+  "accuracy": 0.97265625,
+  "cyclesPer256": {
+    "estimated": 16920,
+    "run": 3712,
+    "withLoading": 3968
+  },
+  "fpga": {
+    "device": "LFE5U-85F-6CABGA381",
+    "fmaxMHz": 76.31,
+    "imagesPerSecond": 4923016,
+    "used": {
+      "DCCA": "1/56",
+      "GND": "1/1",
+      "MULT18X18D": "4/156",
+      "TRELLIS_COMB": "557/83640",
+      "TRELLIS_FF": "193/83640",
+      "TRELLIS_IO": "32/365",
+      "TRELLIS_RAMW": "16/10455",
+      "VCC": "1/1"
+    }
+  }
+}

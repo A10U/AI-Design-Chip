@@ -2,6 +2,7 @@
 // No parsing, instruction selection or byte generation occurs here.
 (function (root) {
   'use strict';
+  const T = typeof I18N === 'undefined' ? (s, ...v) => String.raw({ raw: s }, ...v) : I18N.T;
   function decode(bytes, inputs, ops) {
     if (
       !Array.isArray(bytes) ||
@@ -39,7 +40,7 @@
     return { bytes, ops, code, trace };
   }
   function translate(compiler, source, inputs, ops) {
-    if (typeof source !== 'string' || source.length > 4096) throw Error('โปรแกรมต้องยาวไม่เกิน 4,096 ตัวอักษร');
+    if (typeof source !== 'string' || source.length > 4096) throw Error(T`โปรแกรมต้องยาวไม่เกิน 4,096 ตัวอักษร`);
     const bytes = compiler.compile(
       source,
       [...inputs],

@@ -1,6 +1,7 @@
 // EvoSilicon — synchronous, deterministic, dependency-free co-design experiment.
 (function (root) {
   'use strict';
+  const T = typeof I18N === 'undefined' ? (s, ...v) => String.raw({ raw: s }, ...v) : I18N.T;
   const primitives = ['mul', 'add', 'sub', 'relu'];
   const op = (name, ...args) => [name, ...args];
   const activation = (x) => op('relu', x);
@@ -156,29 +157,29 @@
   function parse(task, rules, source) {
     const env = new Map(task.inputs.map((k) => [k, k]));
     const rows = source.trim().split(/\n/);
-    if (rows.length > 64 || source.length > 4096) throw Error('โปรแกรมยาวเกิน 64 บรรทัดหรือ 4,096 ตัวอักษร');
+    if (rows.length > 64 || source.length > 4096) throw Error(T`โปรแกรมยาวเกิน 64 บรรทัดหรือ 4,096 ตัวอักษร`);
     let count = 0;
     rows.forEach((line, i) => {
       const err = (msg) => {
-        throw Error('บรรทัด ' + (i + 1) + ' · ' + msg);
+        throw Error(T`บรรทัด ${i + 1}` + ' · ' + msg);
       };
       const match = /^\s*([a-z]\w*)\s*=\s*([a-z]\w*)\s*\(([^()]*)\)\s*$/.exec(line);
-      if (!match) err('ใช้รูปแบบ r0 = mul(x0, w0)');
+      if (!match) err(T`ใช้รูปแบบ r0 = mul(x0, w0)`);
       const [, out, name, list] = match,
         rule = rules.find((r) => r.name === name);
-      if (!rule) err('ไม่มีคำสั่ง ' + name + ' ในภาษารุ่นนี้');
-      if (env.has(out)) err('กำหนดชื่อตัวแปรซ้ำ');
-      if ((out === 'y') !== (i === rows.length - 1)) err('ต้องส่งผลลัพธ์ให้ y ในบรรทัดสุดท้าย');
+      if (!rule) err(T`ไม่มีคำสั่ง ${name} ในภาษารุ่นนี้`);
+      if (env.has(out)) err(T`กำหนดชื่อตัวแปรซ้ำ`);
+      if ((out === 'y') !== (i === rows.length - 1)) err(T`ต้องส่งผลลัพธ์ให้ y ในบรรทัดสุดท้าย`);
       const args = list.split(',').map((s) => s.trim());
-      if (args.length !== rule.arity) err(name + ' ต้องรับ ' + rule.arity + ' ค่า');
-      for (const a of args) if (!env.has(a)) err('ไม่พบตัวแปร ' + a);
+      if (args.length !== rule.arity) err(T`${name} ต้องรับ ${rule.arity} ค่า`);
+      for (const a of args) if (!env.has(a)) err(T`ไม่พบตัวแปร ${a}`);
       const t = expand(
         rule.pat,
         args.map((a) => env.get(a)),
       );
       // Bound expanded size before traversal, including shared expressions.
       count = sizeLimited(t, 256);
-      if (count > 256) err('นิพจน์ใหญ่เกินขอบเขต');
+      if (count > 256) err(T`นิพจน์ใหญ่เกินขอบเขต`);
       env.set(out, t);
     });
     return env.get('y');
@@ -198,7 +199,7 @@
     const ids = new Map(task.inputs.map((k, i) => [k, i]));
     const bytes = [];
     for (const { name, args, dest } of code) {
-      if (ids.size >= 256) throw Error('เกินขีดจำกัดที่อยู่ 8 บิต');
+      if (ids.size >= 256) throw Error(T`เกินขีดจำกัดที่อยู่ 8 บิต`);
       ids.set(dest, ids.size);
       bytes.push(
         ops.findIndex((r) => r.name === name),
@@ -224,7 +225,7 @@
       const rule = ops[bytes[pc++]];
       last = bytes[pc++];
       reg[last] = read(rule.pat);
-      if (!Number.isSafeInteger(reg[last])) throw Error('ผลคำนวณเกินขอบเขตจำนวนเต็มที่รองรับ');
+      if (!Number.isSafeInteger(reg[last])) throw Error(T`ผลคำนวณเกินขอบเขตจำนวนเต็มที่รองรับ`);
     }
     return reg[last];
   }

@@ -12,11 +12,9 @@ function chipSVG(g) {
     metal: ['#e5e2f2', '#8187a8', '#68718f'],
   };
   let svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 330" role="img" aria-label="แผนผังชิปจำลอง ' +
-    g.lanes +
-    ' เลน ' +
-    g.banks +
-    ' แบงก์หน่วยความจำ"><defs>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 330" role="img" aria-label="' +
+    T`แผนผังชิปจำลอง ${g.lanes} เลน ${g.banks} แบงก์หน่วยความจำ` +
+    '"><defs>';
   for (const [id, [high, low]] of Object.entries(colors))
     svg +=
       '<linearGradient id="g' +

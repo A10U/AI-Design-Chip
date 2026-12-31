@@ -21,6 +21,7 @@
           ><button id="langMode">NumLang</button><button id="chipMode">ออกแบบชิป</button>
         </div>
         <div class="push row">
+          <select id="language" aria-label="Language"></select>
           <button class="plain small" id="metaLoad">เปิดผล</button
           ><input type="file" accept=".json" id="metaFile" hidden />
           <button id="metaSave"><span data-icon="download"></span>บันทึก JSON</button>
@@ -301,7 +302,7 @@
       <form id="metaForm">
         <div class="row">
           <h2>ทดลองออกแบบโครงข่าย</h2>
-          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
         </div>
         <label
           >โจทย์<select name="dataset">
@@ -467,7 +468,7 @@
       <form id="coForm">
         <div class="row">
           <h2>การทดลองร่วมรอบใหม่</h2>
-          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+          <button type="button" class="icon push" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
         </div>
         <label
           >เป้าหมาย<select name="goal">
@@ -495,7 +496,7 @@
     <dialog id="coEditor">
       <div class="row">
         <h2>ทดสอบคอมไพเลอร์รุ่นที่เลือก</h2>
-        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
       </div>
       <p id="coFormula"></p>
       <textarea id="coDraft" rows="5" spellcheck="false" maxlength="4096" aria-label="สูตรที่ทดสอบ"></textarea>
@@ -694,7 +695,7 @@
       <form id="form">
         <div class="row">
           <h2>ตั้งค่าการทดลอง</h2>
-          <button class="icon push" type="button" data-close data-icon="close" aria-label="ปิด"></button>
+          <button class="icon push" type="button" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
         </div>
         <label>โจทย์ประมวลผล<select name="task" id="task"></select></label>
         <div id="formula" class="mono"></div>
@@ -721,7 +722,7 @@
     <dialog id="manual">
       <div class="row">
         <h2>โลกจำลองนี้ทำงานอย่างไร</h2>
-        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
       </div>
       <p>
         Silica ใช้อัลกอริทึมวิวัฒนาการบนเครื่องคุณ ไม่ต้องเชื่อมต่อโมเดลภายนอก เริ่มจากชิปหนึ่งเลน คำสั่งพื้นฐานคือ mul, add, sub และ
@@ -761,7 +762,7 @@
     <dialog id="editor">
       <div class="row">
         <h2>ทดลองแก้โค้ด</h2>
-        <button class="icon push" data-close data-icon="close" aria-label="ปิด"></button>
+        <button class="icon push" data-close data-icon="close" aria-label="ปิดหน้าต่าง"></button>
       </div>
       <p id="editinfo"></p>
       <textarea id="draft" rows="8" maxlength="4096" spellcheck="false" aria-label="แก้ไขโปรแกรม"></textarea>
@@ -772,6 +773,7 @@
       </div>
       <div id="feedback" aria-live="polite"></div>
     </dialog>
+    <script src="i18n.js"></script>
     <script src="engine.js"></script>
     <script src="chip.js"></script>
     <script src="rtl.js"></script>

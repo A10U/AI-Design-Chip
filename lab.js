@@ -26,13 +26,13 @@
     const base = selected().program.ops.slice(0, 4);
     const ops = $('target').value === 'base' ? base : selected().program.ops;
     $('targetDesc').textContent =
-      ($('target').value === 'base' ? 'ชุดพื้นฐาน' : current().title + ' · รุ่น ' + index) +
+      ($('target').value === 'base' ? T`ชุดพื้นฐาน` : current().title + ' · ' + T`รุ่น ${index}`) +
       ' · ' +
       ops.map((r) => r.name).join(' / ');
     try {
       const row = Object.fromEntries(
         inputs().map((el) => {
-          if (!el.checkValidity()) throw Error('ใส่จำนวนเต็มตั้งแต่ −8 ถึง 8 ให้ครบทุกช่อง');
+          if (!el.checkValidity()) throw Error(T`ใส่จำนวนเต็มตั้งแต่ −8 ถึง 8 ให้ครบทุกช่อง`);
           return [el.name, el.valueAsNumber];
         }),
       );
@@ -43,10 +43,10 @@
         expected = t.ref(row);
       const passed = audit.passed === audit.total;
       for (const [key, label] of [
-        [value, 'ผลลัพธ์'],
-        [expected, 'สูตรต้นแบบ'],
-        [p.bytes.length, 'ไบต์'],
-        [p.code.length, 'คำสั่ง'],
+        [value, T`ผลลัพธ์`],
+        [expected, T`สูตรต้นแบบ`],
+        [p.bytes.length, T`ไบต์`],
+        [p.code.length, T`คำสั่ง`],
       ]) {
         const span = document.createElement('span'),
           small = document.createElement('small'),
@@ -76,20 +76,14 @@
       }
       $('comparison').className = passed ? 'good' : 'bad';
       $('comparison').textContent =
-        'ตรงกับโจทย์ ' +
-        audit.passed +
-        '/' +
-        audit.total +
-        ' ชุด · คำสั่งพื้นฐาน ' +
-        original.code.length +
-        ' → เป้าหมาย ' +
-        p.code.length +
-        ' คำสั่ง';
-      if (!passed) $('comparison').textContent += ' · แปลผ่าน แต่สูตรให้ผลต่างจากโจทย์';
+        T`ตรงกับโจทย์ ${audit.passed}/${audit.total} ชุด` +
+        ' · ' +
+        T`คำสั่งพื้นฐาน ${original.code.length} → เป้าหมาย ${p.code.length} คำสั่ง`;
+      if (!passed) $('comparison').textContent += ' · ' + T`แปลผ่าน แต่สูตรให้ผลต่างจากโจทย์`;
       lastProgram = p;
       $('exportBytes').disabled = false;
     } catch (e) {
-      clear('bad', 'แปลหรือรันไม่สำเร็จ · ' + e.message);
+      clear('bad', T`แปลหรือรันไม่สำเร็จ` + ' · ' + e.message);
     }
   }
   function loadTask() {
@@ -135,7 +129,7 @@
     $('numSource').value = readable(task().tree);
     execute();
   };
-  $('numSource').oninput = () => clear('', 'โค้ดเปลี่ยนแล้ว กดแปลและรันเพื่อดูผล');
+  $('numSource').oninput = () => clear('', T`โค้ดเปลี่ยนแล้ว กดแปลและรันเพื่อดูผล`);
   $('numSource').onkeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -177,4 +171,5 @@
   window.addEventListener('hashchange', display);
   loadTask();
   display();
+  I18N.listen(execute);
 })();
